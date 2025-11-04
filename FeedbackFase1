@@ -1,0 +1,20 @@
+Grupo 9
+
+Modelo de Domínio:
+
+- o modelo não contém a entidade Cliente!! Não se percebe assim o que é o problema que estão a modelar
+- Não se retira da relação entre Item do Pedido e Menu e Produto que são mutuamente exclusivas.
+Ou quer-se dizer que posso ter no máximo um menu e um produto?
+- Funcionário não faz parte do domínio! Parece faltar detalhe ao domínio que estão a modelar.
+Mas depois aparece nos UCs, tal como o Cliente!!
+
+
+Modelo de Use Cases:
+
+- "Funcionário lê a tarefa" é algo que não faz parte do sistema. Não tem de estar nas descrições.
+Idem para "Fazer a tarefa"!
+- no UC "Fazer um Pedido" o fluxo número 8 é de Excepção
+
+Devem revisitar o modelo de domínio para o tornar mais descritivo.
+Falta detalhe no mesmo.
+

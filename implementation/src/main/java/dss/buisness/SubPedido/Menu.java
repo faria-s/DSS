@@ -1,14 +1,14 @@
-package org.example.RestauranteLN.SubSistemaPedido;
+package dss.buisness.SubPedido;
 
 
 public class Menu {
     private Produto pratoPrincipal;
-    private Produto batatas;
+    private Produto acompanhamento;
     private Produto bebida;
 
     public Menu(Produto pratoPrincipal, Produto batatas, Produto bebida) {
         this.pratoPrincipal = new Produto(pratoPrincipal.getIngredientes());
-        this.batatas = new Produto(batatas.getIngredientes());
+        this.acompanhamento = new Produto(batatas.getIngredientes());
         this.bebida = new Produto(bebida.getIngredientes());
     }
 
@@ -20,12 +20,12 @@ public class Menu {
         this.pratoPrincipal = pratoPrincipal;
     }
 
-    public Produto getBatatas() {
-        return this.batatas;
+    public Produto getAcompanhamento() {
+        return this.acompanhamento;
     }
 
-    public void setBatatas(Produto batatas) {
-        this.batatas = batatas;
+    public void setAcompanhamento(Produto acompanhamento) {
+        this.acompanhamento = acompanhamento;
     }
 
     public Produto getBebida() {
@@ -46,7 +46,7 @@ public class Menu {
         if (pratoPrincipal != null ? !pratoPrincipal.equals(other.pratoPrincipal) : other.pratoPrincipal != null)
             return false;
 
-        if (batatas != null ? !batatas.equals(other.batatas) : other.batatas != null) return false;
+        if (acompanhamento != null ? !acompanhamento.equals(other.acompanhamento) : other.acompanhamento != null) return false;
 
         return bebida != null ? bebida.equals(other.bebida) : other.bebida == null;
     }

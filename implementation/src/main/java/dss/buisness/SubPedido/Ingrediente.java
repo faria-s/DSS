@@ -1,4 +1,4 @@
-package org.example.RestauranteLN.SubSistemaPedido;
+package dss.buisness.SubPedido;
 
 public class Ingrediente {
     private String nomeIngrediente;

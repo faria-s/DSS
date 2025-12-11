@@ -20,42 +20,41 @@ public class LNFacade implements ILNFacade{
         this.ssTarefas      = new GesTarefaFacade();
     }
 
-    public boolean criarPedido() {
-        return this.ssPedidos.criarPedido();
+    public void criarPedido() {
+         this.ssPedidos.criarPedido();
     }
 
-    public Boolean adicionarProdutoAoPedido(String produto, int quantidade, int idPedido) {
-        return this.ssPedidos.adicionarProdutoAoPedido(produto, quantidade, idPedido);
+    public void adicionarProdutoAoPedido(String produto, String opcaoConfecao, int idPedido) {
+        this.ssPedidos.adicionarProdutoAoPedido(produto,opcaoConfecao, idPedido);
     }
 
-    public List<String> criaNovasPropostasAlergenio(String alergenio) {
-        return this.ssPedidos.criaNovasPropostasAlergenio(alergenio);
+    public List<String> criaNovasPropostasMenuAlergenio(String alergenio) {
+        return this.ssPedidos.criaNovasPropostasMenu(alergenio);
     }
 
-    public Boolean adicionarOpcaoConfecaoProduto(String produto) {
-        return this.ssPedidos.adicionarOpcaoConfecaoProduto(produto);
+    public List<String> criaNovasPropostasProdutoAlergenio(String alergenio) {
+        return this.ssPedidos.criaNovasPropostasProduto(alergenio);
     }
 
-    public Boolean adicionarMenuAoPedido(String bebida, String acompanhamento, String menu, int idPedido) {
-        return this.ssPedidos.adicionarMenuAoPedido(bebida, acompanhamento, menu, idPedido);
+    public void adicionarMenuAoPedido(String bebida, String acompanhamento, String menu, int idPedido) {
+        this.ssPedidos.adicionarMenuAoPedido(bebida, acompanhamento, menu, idPedido);
     }
 
-    public Boolean adicionarNotaAoPedido(String nota, int idPedido) {
-        return this.ssPedidos.adicionarNotaAoPedido(nota, idPedido);
+    public void adicionarNotaAoPedido(String nota, int idPedido) {
+       this.ssPedidos.adicionarNotaAoPedido(nota, idPedido);
     }
 
     public Boolean modificarMenu(String menu, int idPedido) {
         return this.ssPedidos.modificarMenu(menu, idPedido);
     }
 
-    public Boolean apagarPedido(int idPedido) {
-        return this.ssPedidos.apagarPedido(idPedido);
+    public int pagarPedido(int idPedido) {
+        return this.ssPedidos.pagarPedido(idPedido);
     }
 
-    public Boolean realizaPedido(int idPedido) {
-        return this.ssPedidos.realizaPedido(idPedido);
+    public void apagarPedido(int idPedido) {
+        this.ssPedidos.apagarPedido(idPedido);
     }
-
 
 
 

@@ -20,7 +20,6 @@ public class OpcoesProduto {
         this.nomeProduto = nomeProduto;
     }
 
-    // clone (shallow copy)
     public List<OpcoesIngrediente> getIngredientesDisponiveis() {
         return new ArrayList<>(this.ingredientesDisponiveis);
     }
@@ -37,13 +36,14 @@ public class OpcoesProduto {
         this.ingredientesDisponiveis.remove(ingrediente);
     }
 
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+    public boolean contemAlergenio(String alergenio){
+        for(OpcoesIngrediente ingrediente : ingredientesDisponiveis){
 
-        OpcoesProduto other = (OpcoesProduto) obj;
-
-        return nomeProduto != null ? nomeProduto.equals(other.nomeProduto) : other.nomeProduto == null;
+            if(ingrediente.getIngrediente().contemAlergenico(alergenio)){
+               return true;
+            }
+        }
+        return false;
     }
+
 }

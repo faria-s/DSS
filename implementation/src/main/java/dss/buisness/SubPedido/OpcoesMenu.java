@@ -30,6 +30,23 @@ public class OpcoesMenu {
         this.bebida.put(nomeProduto, opcoesProduto);
     }
 
+    public boolean contemAlergenio(String alergenio){
+        if (pratoPrincipal != null && pratoPrincipal.contemAlergenio(alergenio)) return true;
+
+        for (OpcoesProduto produto : batatas.values()) {
+            if (produto != null && produto.contemAlergenio(alergenio)) {
+                return true;
+            }
+        }
+
+        for (OpcoesProduto produto : bebida.values()) {
+            if (produto != null && produto.contemAlergenio(alergenio)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void removeOpcaoBatatas(String opcaoProduto) {
         this.batatas.remove(opcaoProduto);
     }
@@ -61,4 +78,6 @@ public class OpcoesMenu {
     public void setBebida(Map<String, OpcoesProduto> bebida) {
         this.bebida = bebida;
     }
+
+
 }

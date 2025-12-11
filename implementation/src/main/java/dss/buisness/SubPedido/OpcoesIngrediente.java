@@ -4,16 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class OpcoesIngrediente {
-    private String nomeIngrediente;
+    private Ingrediente ingrediente;
     private List<String> opcaoConfecao;
 
-    public OpcoesIngrediente(String nomeIngrediente) {
-        this.nomeIngrediente = nomeIngrediente;
+    public OpcoesIngrediente(Ingrediente ingrediente) {
+        this.ingrediente = ingrediente;
         this.opcaoConfecao = new ArrayList<String>();
     }
 
-    public OpcoesIngrediente(String nomeIngrediente, List<String> opcoesConfecao) {
-        this.nomeIngrediente = nomeIngrediente;
+    public OpcoesIngrediente(Ingrediente ingrediente, List<String> opcoesConfecao) {
+        this.ingrediente = ingrediente;
         this.opcaoConfecao = opcoesConfecao;
     }
 
@@ -25,32 +25,8 @@ public class OpcoesIngrediente {
         this.opcaoConfecao.remove(opcaoConfecao);
     }
 
-    // Getters and Setters
-    public String getNomeIngrediente() {
-        return this.nomeIngrediente;
+    public Ingrediente getIngrediente() {
+        return ingrediente;
     }
-
-    public void setNomeIngrediente(String nomeIngrediente) {
-        this.nomeIngrediente = nomeIngrediente;
-    }
-
-    public List<String> getOpcaoConfecao() {
-        return new ArrayList<>(this.opcaoConfecao);
-    }
-
-    public void setOpcaoConfecao(List<String> opcaoConfecao) {
-        this.opcaoConfecao = opcaoConfecao;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
-
-        OpcoesIngrediente other = (OpcoesIngrediente) obj;
-
-        return nomeIngrediente != null ? nomeIngrediente.equals(other.nomeIngrediente) : other.nomeIngrediente == null;
-    }
-
 }
 

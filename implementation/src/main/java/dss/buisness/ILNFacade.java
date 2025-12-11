@@ -3,15 +3,15 @@ package dss.buisness;
 import java.util.List;
 
 public interface ILNFacade {
-    boolean criarPedido();
-    Boolean adicionarProdutoAoPedido(String produto, int quantidade, int idPedido);
-    List<String> criaNovasPropostasAlergenio(String alergenio);
-    Boolean adicionarOpcaoConfecaoProduto(String produto);
-    Boolean adicionarMenuAoPedido(String bebida, String acompanhamento, String menu, int idPedido);
-    Boolean adicionarNotaAoPedido(String nota, int idPedido);
+    void criarPedido();
+    void adicionarProdutoAoPedido(String produto, String opcaoConfecao, int idPedido);
+    List<String> criaNovasPropostasMenuAlergenio(String alergenio);
+    List<String> criaNovasPropostasProdutoAlergenio(String alergenio);
+    void adicionarMenuAoPedido(String bebida, String acompanhamento, String menu, int idPedido);
+    void adicionarNotaAoPedido(String nota, int idPedido);
     Boolean modificarMenu(String menu, int idPedido);
-    Boolean apagarPedido(int idPedido);
-    Boolean realizaPedido(int idPedido);
+    int pagarPedido(int idPedido);
+    void apagarPedido(int idPedido);
 
     List<String> listaTarefasPorPostos(int idPosto);
     boolean realizarTarefa(int idPosto, int idTarefa);

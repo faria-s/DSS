@@ -1,19 +1,32 @@
 package dss.buisness.SubPedido;
 
 
+import java.util.List;
+
 public class Menu {
     private Produto pratoPrincipal;
     private Produto acompanhamento;
     private Produto bebida;
+    private int preco;
+
+    public Menu () {
+        this.pratoPrincipal = new Produto();
+        this.acompanhamento = new Produto();
+        this.bebida = new Produto();
+    }
 
     public Menu(Produto pratoPrincipal, Produto batatas, Produto bebida) {
-        this.pratoPrincipal = new Produto(pratoPrincipal.getIngredientes());
-        this.acompanhamento = new Produto(batatas.getIngredientes());
-        this.bebida = new Produto(bebida.getIngredientes());
+        this.pratoPrincipal = pratoPrincipal;
+        this.acompanhamento = batatas;
+        this.bebida = bebida;
     }
 
     public Produto getPratoPrincipal() {
         return this.pratoPrincipal;
+    }
+
+    public int getPreco() {
+        return this.preco;
     }
 
     public void setPratoPrincipal(Produto pratoPrincipal) {
@@ -36,18 +49,8 @@ public class Menu {
         this.bebida = bebida;
     }
 
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true; // same reference
-        if (obj == null || getClass() != obj.getClass()) return false; // null or different class
-
-        Menu other = (Menu) obj;
-
-        if (pratoPrincipal != null ? !pratoPrincipal.equals(other.pratoPrincipal) : other.pratoPrincipal != null)
-            return false;
-
-        if (acompanhamento != null ? !acompanhamento.equals(other.acompanhamento) : other.acompanhamento != null) return false;
-
-        return bebida != null ? bebida.equals(other.bebida) : other.bebida == null;
+    public List<Produto> getComponentes() {
+        return List.of(this.pratoPrincipal, this.acompanhamento, this.bebida);
     }
+
 }

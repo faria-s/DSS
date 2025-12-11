@@ -3,13 +3,13 @@ package dss.buisness.SubPedido;
 import java.util.List;
 
 public interface IGesPedido {
-    public boolean criarPedido();
-    public Boolean adicionarProdutoAoPedido(String produto, int quantidade, int idPedido);
-    public List<String> criaNovasPropostasAlergenio(String alergenio);
-    public Boolean adicionarOpcaoConfecaoProduto(String produto);
-    public Boolean adicionarMenuAoPedido(String bebida, String acompanhamento, String menu, int idPedido);
-    public Boolean adicionarNotaAoPedido(String nota, int idPedido);
-    public Boolean modificarMenu(String menu, int idPedido);
-    public Boolean apagarPedido(int idPedido);
-    public Boolean realizaPedido(int idPedido);
+    void criarPedido();
+    void adicionarProdutoAoPedido(String produto, String opcaoConfecao, int idPedido);
+    void adicionarMenuAoPedido(String bebida, String acompanhamento, String menu, int idPedido);
+    void adicionarNotaAoPedido(String nota, int idPedido);
+    List<String> criaNovasPropostasProduto(String alergenio);
+    List<String> criaNovasPropostasMenu(String alergenio);
+    Boolean modificarMenu(String menu, int idPedido);
+    int pagarPedido(int idPedido);
+    void apagarPedido(int idPedido);
 }

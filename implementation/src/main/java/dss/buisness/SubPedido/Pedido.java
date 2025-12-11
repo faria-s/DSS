@@ -4,10 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Pedido {
+    private int id;
     private List<Menu> menus;
     private List<Produto> produtos;
+    private String nota;
 
-    public Pedido() {
+    public Pedido(int id) {
+        this.id=id;
         this.menus = new ArrayList<Menu>();
         this.produtos = new ArrayList<Produto>();
     }
@@ -21,8 +24,14 @@ public class Pedido {
         this.menus.add(menu);
     }
 
-    public void addProduto(Produto produto) {
+    public Boolean addProduto(Produto produto) {
         this.produtos.add(produto);
+        return true;
+    }
+
+    public Boolean setNota(String nota) {
+        this.nota = nota;
+        return true;
     }
 
     public void removeMenu(Menu menu) {
@@ -47,5 +56,34 @@ public class Pedido {
 
     public void setProdutos(List<Produto> produtos) {
         this.produtos = produtos;
+    }
+
+    public int ValorTotal() {
+        int total = 0;
+        for (Menu menu : this.menus) {
+            total += menu.getPreco();
+        }
+        for (Produto produto : this.produtos) {
+            total += produto.getPreco();
+        }
+        return total;
+    }
+
+    public void retiraProdutoPorAlergenio(Produto produto, String alergenio) {
+        for (Ingrediente ingrediente : produto.getIngredientes()) {
+            if (ingrediente.contemAlergenico(alergenio)) {
+                this.produtos.remove(produto);
+            }
+        }
+    }
+
+    public void retiraMenuPorAlergenio(Menu menu, String alergenio) {
+        for (Produto produto : menu.getComponentes()) {
+            for (Ingrediente ingrediente : produto.getIngredientes()) {
+                if (ingrediente.contemAlergenico(alergenio)) {
+                    this.menus.remove(menu);
+                }
+            }
+        }
     }
 }

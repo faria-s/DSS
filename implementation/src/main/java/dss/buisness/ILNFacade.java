@@ -1,18 +1,32 @@
 package dss.buisness;
 
+
 import java.util.List;
+import java.util.Map;
 
 public interface ILNFacade {
-    void criarPedido();
-    void adicionarProdutoAoPedido(String produto, String opcaoConfecao, int idPedido);
+    int criarPedido();
+    public void adicionarProdutoAoPedido(String produto, Map<String,String> novosIngredientes, int idPedido);
+
+    void adicionarAcompanhamentoMenu(String produto,
+                                     Map<String, String> ingredientes,
+                                     int idMenu);
+
+    void adicionarBebidaMenu(String produto,
+                             Map<String, String> ingredientes,
+                             int idMenu);
+
     List<String> criaNovasPropostasMenuAlergenio(String alergenio);
     List<String> criaNovasPropostasProdutoAlergenio(String alergenio);
-    void adicionarMenuAoPedido(String bebida, String acompanhamento, String menu, int idPedido);
+    void adicionarMenuAoPedidoDAO(String bebida, String acompanhamento, String menu, int idPedido);
     void adicionarNotaAoPedido(String nota, int idPedido);
     Boolean modificarMenu(String menu, int idPedido);
     int pagarPedido(int idPedido);
     void apagarPedido(int idPedido);
 
+    public void adicionarPratoPrincipalMenu(String produto,
+                                            Map<String, String> ingredientes,
+                                            int idMenu);
     List<String> listaTarefasPorPostos(int idPosto);
     boolean realizarTarefa(int idPosto, int idTarefa);
     boolean concluirTarefa(int idPosto, int idTarefa);
@@ -22,4 +36,8 @@ public interface ILNFacade {
     List<String> calculaEstatisticas();
     boolean autenticaAdministrador(String Admin, String password);
     String enviaMensagem(String mensagem, String admin);
+
+    String getConfecaoDefault(String ingrediente);
+
+    float getTotalPagar();
 }

@@ -13,6 +13,22 @@ public class Ingrediente {
         this.listaAlergenicos = listaAlergenicos;
     }
 
+    /**
+     * Construtor sem opção de confeção (definida pelo cliente no pedido).
+     */
+    public Ingrediente(String nomeIngrediente, List<String> listaAlergenicos) {
+        this.nomeIngrediente = nomeIngrediente;
+        this.opcaoConfecao = null;
+        this.listaAlergenicos = listaAlergenicos;
+    }
+
+    public Ingrediente(Ingrediente other) {
+        this.nomeIngrediente = other.nomeIngrediente;
+        this.opcaoConfecao = other.opcaoConfecao;
+        this.listaAlergenicos = other.listaAlergenicos != null ? new java.util.ArrayList<>(other.listaAlergenicos)
+                : null;
+    }
+
     public String getNomeIngrediente() {
         return this.nomeIngrediente;
     }
@@ -31,5 +47,9 @@ public class Ingrediente {
 
     public void setOpcaoConfecao(String opcaoConfecao) {
         this.opcaoConfecao = opcaoConfecao;
+    }
+
+    public List<String> getListaAlergenicos() {
+        return this.listaAlergenicos;
     }
 }

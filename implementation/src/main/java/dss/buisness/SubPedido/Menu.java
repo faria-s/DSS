@@ -7,25 +7,27 @@ public class Menu {
     private Produto pratoPrincipal;
     private Produto acompanhamento;
     private Produto bebida;
-    private int preco;
+    private float preco;
 
     public Menu () {
         this.pratoPrincipal = new Produto();
         this.acompanhamento = new Produto();
         this.bebida = new Produto();
+        this.preco = 0;
     }
 
-    public Menu(Produto pratoPrincipal, Produto batatas, Produto bebida) {
+    public Menu(Produto pratoPrincipal, Produto batatas, Produto bebida, float preco) {
         this.pratoPrincipal = pratoPrincipal;
         this.acompanhamento = batatas;
         this.bebida = bebida;
+        this.preco = preco;
     }
 
     public Produto getPratoPrincipal() {
         return this.pratoPrincipal;
     }
 
-    public int getPreco() {
+    public float getPreco() {
         return this.preco;
     }
 

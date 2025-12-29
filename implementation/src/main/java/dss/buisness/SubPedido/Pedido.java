@@ -5,28 +5,62 @@ import java.util.List;
 
 public class Pedido {
     private int id;
-    private List<Menu> menus;
-    private List<Produto> produtos;
-    private String nota;
+    private List<Menu> menus = new ArrayList<Menu> ();
+    private List<Produto> produtos = new ArrayList<Produto>();
+    private String nota = "";
 
     public Pedido(int id) {
         this.id=id;
-        this.menus = new ArrayList<Menu>();
-        this.produtos = new ArrayList<Produto>();
     }
 
-    public Pedido(List<Menu> menus, List<Produto> produtos) {
-        this.menus = menus;
-        this.produtos = produtos;
-    }
 
-    public void addMenu(Menu menu) {
+    public int criaAdicionaMenu(){
+        Menu menu = new Menu();
+
         this.menus.add(menu);
+
+        return menus.size() - 1;
     }
 
-    public Boolean addProduto(Produto produto) {
+    public void addPratoPrincipal(int idMenu, Produto produto){
+        if (idMenu < 0 || idMenu >= menus.size()) {
+            throw new IllegalArgumentException("ID do menu inválido: " + idMenu + ", menus existentes: " + menus.size());
+        }
+        if (produto.getIngredientes().isEmpty()) {
+            throw new IllegalArgumentException("Produto sem ingredientes");
+        }
+
+        try {
+            this.menus.get(idMenu).setPratoPrincipal(produto);
+        } catch (Exception e) {
+            throw new RuntimeException("Falha adicionar pratoPrincipal ao Menu:", e);
+        }
+    }
+
+    public void addAcompanhamento(int idMenu, Produto produto){
+        try{
+            this.menus.get(idMenu).setAcompanhamento(produto);
+        } catch (Exception e){
+            throw new RuntimeException ("Falha adicionar acompanhamento ao Menu:", e);
+        }
+    }
+
+    public void addBebida(int idMenu, Produto produto){
+        try{
+            this.menus.get(idMenu).setBebida(produto);
+        } catch (Exception e){
+            throw new RuntimeException ("Falha adicionar bebida ao Menu:", e);
+        }
+    }
+
+    public int addMenu(Menu menu) {
+        this.menus.add(menu);
+        return this.menus.size();
+    }
+
+    public int addProduto(Produto produto) {
         this.produtos.add(produto);
-        return true;
+        return this.produtos.size();
     }
 
     public Boolean setNota(String nota) {
@@ -86,4 +120,19 @@ public class Pedido {
             }
         }
     }
+
+    public float calcularTotal() {
+        float total = 0;
+
+        for (Produto p : produtos) {
+            total += p.getPreco();
+        }
+
+        for (Menu m : menus) {
+            total += m.getPreco();
+        }
+
+        return total;
+    }
+
 }

@@ -20,9 +20,10 @@ public class OpcoesProduto {
         this.nomeProduto = nomeProduto;
     }
 
-    public List<OpcoesIngrediente> getIngredientesDisponiveis() {
-        return new ArrayList<>(this.ingredientesDisponiveis);
-    }
+    public List<String> getIngredientesDisponiveis() {
+        return this.ingredientesDisponiveis.stream()
+                .map(oi -> oi.getIngrediente().getNomeIngrediente())
+                .toList();    }
 
     public void setIngredientesDisponiveis(List<OpcoesIngrediente> ingredientesDisponiveis) {
         this.ingredientesDisponiveis = ingredientesDisponiveis;

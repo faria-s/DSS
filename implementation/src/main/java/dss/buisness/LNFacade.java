@@ -8,6 +8,7 @@ import dss.buisness.SubTarefa.GesTarefaFacade;
 import dss.buisness.SubTarefa.IGesTarefa;
 
 import java.util.List;
+import java.util.Map;
 
 public class LNFacade implements ILNFacade{
     private IGesPedido        ssPedidos;
@@ -20,12 +21,36 @@ public class LNFacade implements ILNFacade{
         this.ssTarefas      = new GesTarefaFacade();
     }
 
-    public void criarPedido() {
-         this.ssPedidos.criarPedido();
+    public int criarPedido() {
+         return this.ssPedidos.criarPedido();
     }
 
-    public void adicionarProdutoAoPedido(String produto, String opcaoConfecao, int idPedido) {
-        this.ssPedidos.adicionarProdutoAoPedido(produto,opcaoConfecao, idPedido);
+    public int criarMenu(int idPedido){
+        return this.ssPedidos.criarMenu(idPedido);
+    }
+
+    public void adicionarProdutoAoPedido(String produto, Map<String,String> novosIngredientes, int idPedido) {
+        this.ssPedidos.adicionarProdutoAoPedido(produto,novosIngredientes, idPedido);
+    }
+
+    public void adicionarPratoPrincipalMenu(String produto,
+                                            Map<String, String> ingredientes,
+                                            int idMenu)  {
+        this.ssPedidos.adicionarPratoPrincipalMenu(produto,ingredientes,idMenu);
+    }
+
+    @Override
+    public void adicionarAcompanhamentoMenu(String produto,
+                                            Map<String, String> ingredientes,
+                                            int idMenu)  {
+        this.ssPedidos.adicionarAcompanhamentoMenu(produto,ingredientes,idMenu);
+    }
+
+    @Override
+    public void adicionarBebidaMenu(String produto,
+                                    Map<String, String> ingredientes,
+                                    int idMenu)  {
+        this.ssPedidos.adicionarBebidaMenu(produto,ingredientes,idMenu);
     }
 
     public List<String> criaNovasPropostasMenuAlergenio(String alergenio) {
@@ -36,8 +61,8 @@ public class LNFacade implements ILNFacade{
         return this.ssPedidos.criaNovasPropostasProduto(alergenio);
     }
 
-    public void adicionarMenuAoPedido(String bebida, String acompanhamento, String menu, int idPedido) {
-        this.ssPedidos.adicionarMenuAoPedido(bebida, acompanhamento, menu, idPedido);
+    public void adicionarMenuAoPedidoDAO(String bebida, String acompanhamento, String menu, int idPedido) {
+        this.ssPedidos.adicionarMenuAoPedidoDAO(bebida, acompanhamento, menu, idPedido);
     }
 
     public void adicionarNotaAoPedido(String nota, int idPedido) {
@@ -56,8 +81,29 @@ public class LNFacade implements ILNFacade{
         this.ssPedidos.apagarPedido(idPedido);
     }
 
+    public List<String> menusDisponiveis(){
+        return this.ssPedidos.getMenusDisponiveis();
+    }
 
+    public List<String> produtosDisponiveis(){
+        return this.ssPedidos.getProdutosDisponiveis();
+    }
 
+    public List<String> ingredientesDisponiveis(String produto){
+        return this.ssPedidos.getIngredientesDisponiveis(produto);
+    }
+
+    public List<String> opcoesConfecaoDisponiveis(String ingrediente){
+        return this.ssPedidos.getOpcoesConfecaoDisponiveis(ingrediente);
+    }
+
+    public List<String> acompanhamentosDisponiveis(String menu){
+        return this.ssPedidos.getAcompanhamentoDisponiveis(menu);
+    }
+
+    public List<String> bebidasDisponiveis(String menu){
+        return this.ssPedidos.getBebidasDisponiveis(menu);
+    }
 
     public List<String> listaTarefasPorPostos(int idPosto) {
         return this.ssTarefas.listaTarefasPorPostos(idPosto);
@@ -80,8 +126,6 @@ public class LNFacade implements ILNFacade{
     }
 
 
-
-
     public List<String> calculaEstatisticas(){
         return this.ssEstatisticas.calculaEstatisticas();
     }
@@ -92,6 +136,15 @@ public class LNFacade implements ILNFacade{
 
     public String enviaMensagem(String mensagem, String admin){
         return this.ssEstatisticas.enviaMensagem(mensagem,admin);
+    }
+
+    public String getConfecaoDefault(String ingrediente) {
+        return this.ssPedidos.getConfecaoDefault(ingrediente);
+    }
+
+    @Override
+    public float getTotalPagar(){
+        return this.ssPedidos.getTotalPagar();
     }
 
 }

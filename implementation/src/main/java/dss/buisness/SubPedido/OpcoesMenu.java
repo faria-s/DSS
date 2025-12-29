@@ -7,33 +7,35 @@ import java.util.Map;
 
 public class OpcoesMenu {
     private OpcoesProduto pratoPrincipal;
-    private Map<String, OpcoesProduto> batatas;
+    private Map<String, OpcoesProduto> acompanhamento;
     private Map<String, OpcoesProduto> bebida;
 
     public OpcoesMenu(OpcoesProduto pratoPrincipal) {
         this.pratoPrincipal = pratoPrincipal;
-        this.batatas = new HashMap<String, OpcoesProduto>();
+        this.acompanhamento = new HashMap<String, OpcoesProduto>();
         this.bebida = new HashMap<String, OpcoesProduto>();
     }
 
-    public OpcoesMenu(OpcoesProduto pratoPrincipal, Map<String, OpcoesProduto> batatas, Map<String, OpcoesProduto> bebida) {
+    public OpcoesMenu(OpcoesProduto pratoPrincipal, Map<String, OpcoesProduto> acompanhamento,
+            Map<String, OpcoesProduto> bebida) {
         this.pratoPrincipal = pratoPrincipal;
-        this.batatas = batatas;
+        this.acompanhamento = acompanhamento;
         this.bebida = bebida;
     }
 
-    public void addOpcoesBatata(String nomeProduto, OpcoesProduto opcoesProduto) {
-        this.batatas.put(nomeProduto, opcoesProduto);
+    public void addOpcoesAcompanhamento(String nomeProduto, OpcoesProduto opcoesProduto) {
+        this.acompanhamento.put(nomeProduto, opcoesProduto);
     }
 
     public void addOpcoesBebida(String nomeProduto, OpcoesProduto opcoesProduto) {
         this.bebida.put(nomeProduto, opcoesProduto);
     }
 
-    public boolean contemAlergenio(String alergenio){
-        if (pratoPrincipal != null && pratoPrincipal.contemAlergenio(alergenio)) return true;
+    public boolean contemAlergenio(String alergenio) {
+        if (pratoPrincipal != null && pratoPrincipal.contemAlergenio(alergenio))
+            return true;
 
-        for (OpcoesProduto produto : batatas.values()) {
+        for (OpcoesProduto produto : acompanhamento.values()) {
             if (produto != null && produto.contemAlergenio(alergenio)) {
                 return true;
             }
@@ -47,8 +49,8 @@ public class OpcoesMenu {
         return false;
     }
 
-    public void removeOpcaoBatatas(String opcaoProduto) {
-        this.batatas.remove(opcaoProduto);
+    public void removeOpcaoAcompanhamento(String opcaoProduto) {
+        this.acompanhamento.remove(opcaoProduto);
     }
 
     public void removeOpcaoBebida(String opcaoProduto) {
@@ -63,21 +65,20 @@ public class OpcoesMenu {
         this.pratoPrincipal = pratoPrincipal;
     }
 
-    public List<OpcoesProduto> getBatatas() {
-        return new ArrayList<>(this.batatas.values());
+    public List<String> getAcompanhamentos() {
+        return new ArrayList<>(this.acompanhamento.keySet());
     }
 
-    public void setBatatas(Map<String, OpcoesProduto> batatas) {
-        this.batatas = batatas;
+    public void setAcompanhamento(Map<String, OpcoesProduto> acompanhamento) {
+        this.acompanhamento = acompanhamento;
     }
 
-    public List<OpcoesProduto> getBebida() {
-        return new ArrayList<>(this.bebida.values());
+    public List<String> getBebidas() {
+        return new ArrayList<>(this.bebida.keySet());
     }
 
     public void setBebida(Map<String, OpcoesProduto> bebida) {
         this.bebida = bebida;
     }
-
 
 }

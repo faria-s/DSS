@@ -1,0 +1,14 @@
+# Para recriar a base de dados (apaga tudo):
+mysql -u me -p < sql/resetDB.sql
+mysql -u me -p < sql/initDB.sql
+mysql -u me -p < sql/populateDB.sql
+
+
+#Corre tudo de uma vez
+mysql -u me -p < sql/fullResetDB.sql
+
+
+# Para testar se está a funcionar:
+./gradlew run
+
+A pass é mypass

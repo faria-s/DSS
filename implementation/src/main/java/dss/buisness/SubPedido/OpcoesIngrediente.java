@@ -28,5 +28,14 @@ public class OpcoesIngrediente {
     public Ingrediente getIngrediente() {
         return ingrediente;
     }
+
+    public List<String> getOpcoesConfecao(){ return this.opcaoConfecao; }
+
+    public String getConfecaoDefault() {
+        if (opcaoConfecao == null || opcaoConfecao.isEmpty()) {
+            return "Default";
+        }
+        return opcaoConfecao.get(0);
+    }
 }
 

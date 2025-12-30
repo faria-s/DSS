@@ -12,10 +12,10 @@ import java.util.List;
  */
 public class TarefaDAO {
 
-  public int adicionar(int tempoExecMedio, String descricao, LocalDateTime horaInicio, LocalDateTime horaFim)
+  public int adicionar(int tempoExecMedio, String descricao, LocalDateTime horaInicio, LocalDateTime horaFim, String idPosto)
       throws Exception {
     try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-        "INSERT INTO tarefa (tempo_exec_medio, descricao, hora_inicio, hora_fim) VALUES (?, ?, ?, ?)",
+        "INSERT INTO tarefa (tempo_exec_medio, descricao, hora_inicio, hora_fim, idPosto) VALUES (?, ?, ?, ?)",
         Statement.RETURN_GENERATED_KEYS)) {
       stm.setInt(1, tempoExecMedio);
       stm.setString(2, descricao);
@@ -97,6 +97,24 @@ public class TarefaDAO {
     }
   }
 
+  public List<String> getTarefasPorPosto(int idPosto)  throws Exception {
+    try (PreparedStatement stm = Conexao.conexao.prepareStatement(
+        "SELECT t.descricao FROM tarefa t " +
+        "JOIN posto_tarefa pt ON t.id = pt.tarefa_id " +
+        "WHERE pt.posto_id = ?")) {
+      stm.setInt(1, idPosto);
+      ResultSet rs = stm.executeQuery();
+      List<String> tarefas = new ArrayList<>();
+      while (rs.next()) {
+        tarefas.add(rs.getString("descricao"));
+      }
+      return tarefas;
+    } catch (SQLException e) {
+      throw new Exception("Erro ao obter tarefas por posto: " + e.getMessage());
+    }
+  }
+
+
   private tarefa buildTarefa(ResultSet rs) throws SQLException {
     Timestamp horaInicioTs = rs.getTimestamp("hora_inicio");
     Timestamp horaFimTs = rs.getTimestamp("hora_fim");
@@ -105,6 +123,8 @@ public class TarefaDAO {
         rs.getInt("tempo_exec_medio"),
         rs.getString("descricao"),
         horaInicioTs != null ? horaInicioTs.toLocalDateTime() : null,
-        horaFimTs != null ? horaFimTs.toLocalDateTime() : null);
+        horaFimTs != null ? horaFimTs.toLocalDateTime() : null,
+        rs.getString("idPosto")
+    );
   }
 }

@@ -1,14 +1,16 @@
 package dss.buisness.SubPedido;
 
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+
 public class Produto {
-    private final String nome;
-    private List<Ingrediente> ingredientes = new ArrayList<>();
-    private float preco = 0;
+    private String nome;
+    private List<Ingrediente> ingredientes;
+    private String opcaoConfecao;
+    private float preco;
+
 
     public Produto() {
         this.nome = "";

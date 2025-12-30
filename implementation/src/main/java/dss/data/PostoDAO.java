@@ -65,10 +65,10 @@ public class PostoDAO {
   /**
    * Obtém um posto.
    */
-  public posto get(String descricao) throws Exception {
+  public posto get(int idPosto) throws Exception {
     try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-        "SELECT * FROM posto WHERE descricao = ?")) {
-      stm.setString(1, descricao);
+            "SELECT * FROM posto WHERE id = ?")) {
+      stm.setInt(1, idPosto);
       ResultSet rs = stm.executeQuery();
       if (!rs.next()) {
         throw new Exception("Posto não encontrado.");
@@ -78,7 +78,7 @@ public class PostoDAO {
       if (!rs.wasNull() && funcionarioDAO.existe(funcId)) {
         func = funcionarioDAO.get(funcId);
       }
-      return new posto(rs.getString("descricao"), func);
+      return new posto(idPosto, rs.getString("descricao"), func);
     } catch (SQLException e) {
       throw new Exception("Erro ao obter posto: " + e.getMessage());
     }

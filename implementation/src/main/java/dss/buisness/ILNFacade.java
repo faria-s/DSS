@@ -33,12 +33,12 @@ public interface ILNFacade {
     boolean realizarTarefa(int idPosto, int idTarefa);
     boolean concluirTarefa(int idPosto, int idTarefa);
     boolean adiarTarefa(int idPosto, int idTarefa);
-    boolean pedirIngrediente(int idPostos);
+    boolean pedirIngrediente(int idPostos, int idTarefa);
 
-    List<String> calculaEstatisticas();
+    List<String> calculaEstatisticasTodosRestaurantes() throws Exception;
     boolean autenticaAdministrador(String Admin, String password);
     String enviaMensagem(String mensagem, String admin);
-
+    boolean autenticaGerente(String gerente, String password);
     String getConfecaoDefault(String ingrediente);
 
     float getTotalPagar();

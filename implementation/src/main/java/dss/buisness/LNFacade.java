@@ -1,7 +1,7 @@
 package dss.buisness;
 
-import dss.buisness.SubEstatisticas.GesEstatisticasFacade;
-import dss.buisness.SubEstatisticas.IGesEstatisticas;
+import dss.buisness.SubAdministracao.GesAdministracaoFacade;
+import dss.buisness.SubAdministracao.IGesAdministracao;
 import dss.buisness.SubPedido.GesPedidoFacade;
 import dss.buisness.SubPedido.IGesPedido;
 import dss.buisness.SubTarefa.GesTarefaFacade;
@@ -11,13 +11,13 @@ import java.util.List;
 import java.util.Map;
 
 public class LNFacade implements ILNFacade{
-    private IGesPedido        ssPedidos;
-    private IGesEstatisticas ssEstatisticas;
-    private IGesTarefa      ssTarefas;
+    private final IGesPedido        ssPedidos;
+    private final IGesAdministracao ssAdministracao;
+    private final IGesTarefa      ssTarefas;
 
     public LNFacade() {
         this.ssPedidos      = new GesPedidoFacade();
-        this.ssEstatisticas = new GesEstatisticasFacade();
+        this.ssAdministracao = new GesAdministracaoFacade();
         this.ssTarefas      = new GesTarefaFacade();
     }
 
@@ -109,8 +109,9 @@ public class LNFacade implements ILNFacade{
         return this.ssTarefas.listaTarefasPorPostos(idPosto);
     }
 
+    @Override
     public boolean realizarTarefa(int idPosto, int idTarefa) {
-        return this.ssTarefas.realizarTarefa(idPosto, idTarefa);
+        return false;
     }
 
     public boolean concluirTarefa(int idPosto, int idTarefa) {
@@ -121,25 +122,28 @@ public class LNFacade implements ILNFacade{
         return this.ssTarefas.adiarTarefa(idPosto, idTarefa);
     }
 
-    public boolean pedirIngrediente(int idPostos) {
-        return this.ssTarefas.pedirIngrediente(idPostos);
+    public boolean pedirIngrediente(int idPostos, int idTarefa) {
+        return this.ssTarefas.pedirIngrediente(idPostos, idTarefa );
     }
 
-
-    public List<String> calculaEstatisticas(){
-        return this.ssEstatisticas.calculaEstatisticas();
+    public List<String> calculaEstatisticasTodosRestaurantes() throws Exception {
+        return this.ssAdministracao.calculaEstatisticasTodosRestaurantes();
     }
 
     public boolean autenticaAdministrador(String Admin, String password){
-        return this.ssEstatisticas.autenticaAdministrador(Admin,password);
+        return this.ssAdministracao.autenticaAdministrador(Admin,password);
     }
 
     public String enviaMensagem(String mensagem, String admin){
-        return this.ssEstatisticas.enviaMensagem(mensagem,admin);
+        return this.ssAdministracao.enviaMensagem(mensagem,admin);
     }
 
     public String getConfecaoDefault(String ingrediente) {
         return this.ssPedidos.getConfecaoDefault(ingrediente);
+    }
+
+    public boolean autenticaGerente(String gerente, String password){
+        return this.ssAdministracao.autenticaGerente(gerente,password);
     }
 
     @Override
@@ -156,4 +160,6 @@ public class LNFacade implements ILNFacade{
     public String getTalao(){
         return ssPedidos.getTalao();
     }
+
+
 }

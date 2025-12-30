@@ -5,6 +5,7 @@ import dss.buisness.SubPedido.Produto;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 public class tarefa {
@@ -12,7 +13,8 @@ public class tarefa {
     private String descricao;
     private LocalDateTime horaInicio;
     private LocalDateTime horaFim;
-
+    private String idPosto;
+    private Boolean feita;
     private List<Ingrediente> ingredientes;
     private List<Produto> produtos;
     private List<tarefa> subTarefas;
@@ -23,12 +25,15 @@ public class tarefa {
         this.subTarefas = new ArrayList<>();
     }
 
-    public tarefa(int tempoExecMedio, String descricao, LocalDateTime horaInicio, LocalDateTime horaFim) {
+    public tarefa(int tempoExecMedio, String descricao, LocalDateTime horaInicio, LocalDateTime horaFim, String idPosto) {
         this();
         this.tempoExecMedio = tempoExecMedio;
         this.descricao = descricao;
         this.horaInicio = horaInicio;
         this.horaFim = horaFim;
+        this.idPosto = idPosto;
+        this.feita = false;
+
     }
 
     public tarefa(tarefa other) {
@@ -36,6 +41,8 @@ public class tarefa {
         this.descricao = other.descricao;
         this.horaInicio = other.horaInicio;
         this.horaFim = other.horaFim;
+        this.idPosto = other.idPosto;
+        this.feita = other.feita;
 
         this.ingredientes = new ArrayList<>();
         if (other.ingredientes != null) {
@@ -71,9 +78,15 @@ public class tarefa {
         this.tempoExecMedio = tempoExecMedio;
     }
 
+    public String getIdPosto() {
+        return idPosto;
+    }
+
     public String getDescricao() {
         return descricao;
     }
+
+
 
     public void setDescricao(String descricao) {
         this.descricao = descricao;
@@ -150,6 +163,7 @@ public class tarefa {
                 ", descricao='" + descricao + '\'' +
                 ", horaInicio=" + horaInicio +
                 ", horaFim=" + horaFim +
+                ", idPosto='" + idPosto + '\'' +
                 ", ingredientes=" + ingredientes +
                 ", produtos=" + produtos +
                 ", subTarefasCount=" + (subTarefas != null ? subTarefas.size() : 0) +

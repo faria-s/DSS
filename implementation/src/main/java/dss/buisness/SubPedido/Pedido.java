@@ -2,12 +2,14 @@ package dss.buisness.SubPedido;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Pedido {
     private int id;
     private List<Menu> menus = new ArrayList<Menu> ();
     private List<Produto> produtos = new ArrayList<Produto>();
     private String nota = "";
+    private String entrega = "Balcão";
 
     public Pedido(int id) {
         this.id=id;
@@ -133,6 +135,54 @@ public class Pedido {
         }
 
         return total;
+    }
+
+    public void setEntrega(String entrega){
+        this.entrega = entrega;
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+
+        for (Menu menu : menus) {
+            sb.append("Menu ")
+                    .append(menu.getPratoPrincipal().getNome())
+                    .append(":\n");
+
+            if (menu.getPratoPrincipal() != null) {
+                sb.append("\t")
+                        .append(menu.getPratoPrincipal().getNome())
+                        .append("\n");
+            }
+
+            if (menu.getAcompanhamento() != null) {
+                sb.append("\t")
+                        .append(menu.getAcompanhamento().getNome())
+                        .append("\n");
+            }
+
+            if (menu.getBebida() != null) {
+                sb.append("\t")
+                        .append(menu.getBebida().getNome())
+                        .append("\n");
+            }
+
+            sb.append("\n");
+        }
+
+        for (Produto produto : produtos) {
+            sb.append(produto.getNome())
+                    .append("\n\n");
+        }
+
+        if (!Objects.equals(this.nota, "")){
+            sb.append("Nota: ").append(this.nota).append("\n\n");
+        }
+
+        sb.append("Método Entrega: ").append(this.entrega);
+
+        return sb.toString();
     }
 
 }

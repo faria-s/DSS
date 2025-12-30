@@ -61,4 +61,8 @@ public class Produto {
     public void removeIngrediente(Ingrediente ingrediente) {
         this.ingredientes.remove(ingrediente);
     }
+
+    public String getNome(){
+        return this.nome;
+    }
 }

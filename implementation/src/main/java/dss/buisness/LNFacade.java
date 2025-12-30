@@ -65,8 +65,8 @@ public class LNFacade implements ILNFacade{
         this.ssPedidos.adicionarMenuAoPedidoDAO(bebida, acompanhamento, menu, idPedido);
     }
 
-    public void adicionarNotaAoPedido(String nota, int idPedido) {
-       this.ssPedidos.adicionarNotaAoPedido(nota, idPedido);
+    public void adicionarNotaAoPedido(String nota) {
+       this.ssPedidos.adicionarNotaAoPedido(nota);
     }
 
     public Boolean modificarMenu(String menu, int idPedido) {
@@ -147,4 +147,13 @@ public class LNFacade implements ILNFacade{
         return this.ssPedidos.getTotalPagar();
     }
 
+    @Override
+    public void defineEntrega(String entrega){
+        this.ssPedidos.defineEntrega(entrega);
+    }
+
+    @Override
+    public String getTalao(){
+        return ssPedidos.getTalao();
+    }
 }

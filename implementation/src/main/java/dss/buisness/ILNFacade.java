@@ -19,7 +19,9 @@ public interface ILNFacade {
     List<String> criaNovasPropostasMenuAlergenio(String alergenio);
     List<String> criaNovasPropostasProdutoAlergenio(String alergenio);
     void adicionarMenuAoPedidoDAO(String bebida, String acompanhamento, String menu, int idPedido);
-    void adicionarNotaAoPedido(String nota, int idPedido);
+
+    void adicionarNotaAoPedido(String nota);
+
     Boolean modificarMenu(String menu, int idPedido);
     int pagarPedido(int idPedido);
     void apagarPedido(int idPedido);
@@ -40,4 +42,8 @@ public interface ILNFacade {
     String getConfecaoDefault(String ingrediente);
 
     float getTotalPagar();
+
+    void defineEntrega(String string);
+
+    String getTalao();
 }

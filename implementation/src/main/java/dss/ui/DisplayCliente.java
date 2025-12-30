@@ -25,6 +25,7 @@ public class DisplayCliente  implements Runnable{
         menuInicial.addOption("Menus Predefinidos", () -> showMenus(pedidoId));
         menuInicial.addOption("Produtos", () -> showProdutos(pedidoId));
         menuInicial.addOption("Selecionar Alergénios", this::selecionaAlergenios);
+        menuInicial.addOption("Adicionar Nota", () -> showNota(pedidoId));
         menuInicial.addOption("Avançar Pagamento", ()-> showPagamento(pedidoId));
 
         menuInicial.display();
@@ -157,13 +158,13 @@ public class DisplayCliente  implements Runnable{
 
     public void showPagamento(int idPedido){
         Display pagamento = new Display("Total a pagar" + ln.getTotalPagar(), false);
-        pagamento.addOption("MB WAY" , () -> showMbWay());
-        pagamento.addOption("Multibanco", () -> {});
-        pagamento.addOption("Dinheiro", () -> {});
+        pagamento.addOption("MB WAY" , () -> showMbWay(idPedido));
+        pagamento.addOption("Multibanco", () -> showMultibanco(idPedido));
+        pagamento.addOption("Dinheiro", () -> showDinheiro(idPedido));
         pagamento.display();
     }
 
-    public void showMbWay(){
+    public void showMbWay(int idPedido){
         Display mbWay = new Display("Metodo Pagamento", false);
 
         mbWay.addInfoLine(
@@ -191,10 +192,72 @@ public class DisplayCliente  implements Runnable{
         );
 
 
-        mbWay.addOption("Pagar", ()-> {});
+        mbWay.addOption("Pagar", () -> showEntrega(idPedido) );
         mbWay.display();
     }
 
+    public void showMultibanco(int idPedido){
+        int tentativas = 3;
+        boolean acertou = false;
+
+        while(tentativas > 0 && !acertou){
+            int multibanco = new InputDisplay<>("Digite Pin (1234)", Integer.class).display();
+
+            if(multibanco == 1234)
+                acertou = true;
+            else{
+                System.out.println("Pin Incorreto");
+                tentativas--;
+            }
+        }
+
+        if(tentativas == 0){
+            System.out.println("Pin Incorreto. Pedido Cancelado");
+            System.exit(0);
+        }
+        else{
+            showEntrega(idPedido);
+        }
+
+    }
+
+    public void showDinheiro(int idPedido){
+        Display dinheiro= new Display("Pagamento Dinheiro", false);
+
+        dinheiro.addInfoLine("Dirija-se ao Blacão de pagamento");
+        dinheiro.addInfoLine("Ticket: " + idPedido);
+        dinheiro.addOption("Pagar Blacão", ()-> showEntrega(idPedido));
+        dinheiro.display();
+    }
+
+    public void showEntrega(int idPedido){
+        Display entrega = new Display("Selecione Entrega", false);
+        entrega.addInfoLine("Pagamento Efetuado com sucesso");
+
+        entrega.addOption("Take Away", ()->{
+            ln.defineEntrega("Take Away");
+            showTalao();
+        });
+        entrega.addOption("Balcão", ()->{
+            ln.defineEntrega("Balcão");
+            showTalao();
+        });
+        entrega.display();
+    }
+
+    public void showNota(int idPedido){
+        String nota = new InputDisplay<>("Digite nota", String.class).display();
+        ln.adicionarNotaAoPedido(nota);
+        showDisplayInicial(idPedido);
+    }
+
+    public void showTalao(){
+        Display talao = new Display("Talão", false);
+        talao.addInfoLine(ln.getTalao());
+        talao.addOption("Novo Pedido", this);
+        talao.addOption("Sair", ()->System.exit(0));
+        talao.display();
+    }
 
     public void run(){
         showDisplayInicial(-1);

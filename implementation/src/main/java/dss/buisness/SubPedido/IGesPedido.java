@@ -18,8 +18,11 @@ public interface IGesPedido {
 
     void adicionarMenuAoPedidoDAO(String bebida, String acompanhamento, String menu, int idPedido);
 
-    void adicionarNotaAoPedido(String nota, int idPedido);
+    void adicionarNotaAoPedido(String nota);
     List<String> criaNovasPropostasProduto(String alergenio);
+
+    void defineEntrega(String entrega);
+
     List<String> criaNovasPropostasMenu(String alergenio);
 
     List<String> getMenusDisponiveis();
@@ -37,4 +40,6 @@ public interface IGesPedido {
     void apagarPedido(int idPedido);
 
     float getTotalPagar();
+
+    String getTalao();
 }

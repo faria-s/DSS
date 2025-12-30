@@ -51,7 +51,7 @@ public class GesPedidoFacade implements IGesPedido {
 
     public int criarMenu(int idPedido){
 
-        if (this.pedidoAtual != null){
+        if (this.pedidoAtual == null){
             criarPedido();
         }
 
@@ -242,9 +242,9 @@ public class GesPedidoFacade implements IGesPedido {
     }
 
     @Override
-    public void adicionarNotaAoPedido(String nota, int idPedido) {
+    public void adicionarNotaAoPedido(String nota) {
         try {
-            pedidoDAO.adicionarNota(idPedido, nota);
+            this.pedidoAtual.setNota(nota);
         } catch (Exception e) {
             throw new RuntimeException("Erro ao adicionar nota ao pedido", e);
         }
@@ -266,6 +266,15 @@ public class GesPedidoFacade implements IGesPedido {
             pedidoDAO.remover(idPedido);
         } catch (Exception e) {
             throw new RuntimeException("Erro ao apagar pedido", e);
+        }
+    }
+
+    @Override
+    public void defineEntrega(String entrega){
+        try{
+            this.pedidoAtual.setEntrega(entrega);
+        } catch (Exception e){
+            throw new RuntimeException("Erro ao definir método entrega", e);
         }
     }
 
@@ -315,5 +324,10 @@ public class GesPedidoFacade implements IGesPedido {
     @Override
     public float getTotalPagar(){
         return this.pedidoAtual.calcularTotal();
+    }
+
+    @Override
+    public String getTalao(){
+        return this.pedidoAtual.toString();
     }
 }

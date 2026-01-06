@@ -1,9 +1,10 @@
 package dss.data;
 
-import dss.buisness.SubPedido.Pedido;
-import dss.buisness.SubPedido.Produto;
+import dss.business.SubPedido.Pedido;
+import dss.business.SubPedido.Produto;
 
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,7 +13,60 @@ import java.util.List;
  */
 public class PedidoDAO {
 
-  /**
+    public int getNextId() throws Exception {
+        String sql = "SELECT AUTO_INCREMENT FROM INFORMATION_SCHEMA.TABLES " +
+                "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pedido'";
+        try (PreparedStatement stmt = Conexao.conexao.prepareStatement(sql)) {
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt("AUTO_INCREMENT");
+            } else {
+                throw new Exception("Não foi possível obter o próximo ID para pedidos.");
+            }
+        } catch (SQLException e) {
+            throw new Exception("Erro ao calcular próximo ID de pedido: " + e.getMessage(), e);
+        }
+    }
+
+
+    public void inserir(Pedido pedido) throws Exception {
+        if (pedido == null) {
+            throw new IllegalArgumentException("Pedido não pode ser null");
+        }
+
+        if (pedido.getId() <= 0) {
+            throw new IllegalArgumentException("Pedido deve ter um ID válido para inserir manualmente.");
+        }
+
+        LocalDateTime agora = LocalDateTime.now();
+        pedido.setHoraInicio(agora);
+
+        String sql = """
+        INSERT INTO pedido (id, nota, entrega, hora_inicio, hora_fim)
+        VALUES (?, ?, ?, ?, ?)
+    """;
+
+        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
+            stm.setInt(1, pedido.getId());
+            stm.setString(2, pedido.getNota());
+            stm.setString(3, pedido.getEntrega());
+            stm.setTimestamp(4, Timestamp.valueOf(agora));
+
+            if (pedido.getHoraFim() != null) {
+                stm.setTimestamp(5, Timestamp.valueOf(pedido.getHoraFim()));
+            } else {
+                stm.setNull(5, Types.TIMESTAMP);
+            }
+
+            stm.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new Exception("Erro ao inserir pedido com ID definido: " + e.getMessage(), e);
+        }
+    }
+
+
+    /**
    * Cria um pedido vazio e retorna o ID.
    */
   public int criar() throws Exception {
@@ -43,19 +97,6 @@ public class PedidoDAO {
     }
   }
 
-  /**
-   * Adiciona/atualiza a nota de um pedido.
-   */
-  public void adicionarNota(int id, String nota) throws Exception {
-    try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-        "UPDATE pedido SET nota = ? WHERE id = ?")) {
-      stm.setString(1, nota);
-      stm.setInt(2, id);
-      stm.executeUpdate();
-    } catch (SQLException e) {
-      throw new Exception("Erro ao adicionar nota: " + e.getMessage());
-    }
-  }
 
   /**
    * Adiciona um produto ao pedido com quantidade e preço.
@@ -81,32 +122,7 @@ public class PedidoDAO {
     }
   }
 
-  /**
-   * Remove um item do pedido pelo ID do item.
-   */
-  public void removerItem(int itemId) throws Exception {
-    try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-        "DELETE FROM pedido_produto WHERE id = ?")) {
-      stm.setInt(1, itemId);
-      stm.executeUpdate();
-    } catch (SQLException e) {
-      throw new Exception("Erro ao remover item: " + e.getMessage());
-    }
-  }
 
-  /**
-   * Atualiza a quantidade de um item.
-   */
-  public void atualizarQuantidade(int itemId, int quantidade) throws Exception {
-    try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-        "UPDATE pedido_produto SET quantidade = ? WHERE id = ?")) {
-      stm.setInt(1, quantidade);
-      stm.setInt(2, itemId);
-      stm.executeUpdate();
-    } catch (SQLException e) {
-      throw new Exception("Erro ao atualizar quantidade: " + e.getMessage());
-    }
-  }
 
   /**
    * Obtém um pedido com todos os produtos.
@@ -119,7 +135,7 @@ public class PedidoDAO {
       if (!rs.next()) {
         throw new Exception("Pedido não encontrado.");
       }
-      Pedido pedido = new Pedido(rs.getInt("id"));
+      Pedido pedido = new Pedido(id);
       String nota = rs.getString("nota");
       if (nota != null) {
         pedido.setNota(nota);
@@ -150,22 +166,6 @@ public class PedidoDAO {
     }
   }
 
-  /**
-   * Calcula o total de um pedido.
-   */
-  public int calcularTotal(int pedidoId) throws Exception {
-    try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-        "SELECT SUM(quantidade * preco_unitario) as total FROM pedido_produto WHERE pedido_id = ?")) {
-      stm.setInt(1, pedidoId);
-      ResultSet rs = stm.executeQuery();
-      if (rs.next()) {
-        return rs.getInt("total");
-      }
-      return 0;
-    } catch (SQLException e) {
-      throw new Exception("Erro ao calcular total: " + e.getMessage());
-    }
-  }
 
   /**
    * Verifica se um pedido existe.
@@ -181,20 +181,4 @@ public class PedidoDAO {
     }
   }
 
-  /**
-   * Obtém todos os IDs de pedidos.
-   */
-  public List<Integer> getAllKeys() throws Exception {
-    try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-        "SELECT id FROM pedido")) {
-      ResultSet rs = stm.executeQuery();
-      List<Integer> keys = new ArrayList<>();
-      while (rs.next()) {
-        keys.add(rs.getInt("id"));
-      }
-      return keys;
-    } catch (SQLException e) {
-      throw new Exception("Erro ao obter chaves: " + e.getMessage());
-    }
-  }
 }

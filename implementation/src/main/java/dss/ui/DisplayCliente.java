@@ -1,24 +1,26 @@
 package dss.ui;
 
-import dss.buisness.LNFacade;
+import dss.business.LNFacade;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class DisplayCliente  implements Runnable{
     private final LNFacade ln;
+    List<String> alergenios = new ArrayList<>();
 
     public DisplayCliente(LNFacade ln){
         this.ln = ln;
     }
 
-    public void showDisplayInicial(int pedido) {
-        if (pedido == -1) {
+    public void showDisplayInicial(boolean pedido) {
+        if (pedido == false) {
             pedido = ln.criarPedido();
         }
 
-        final int pedidoId = pedido;
+        final boolean pedidoId = pedido;
 
         Display menuInicial = new Display("Bem Vindo", true);
 
@@ -31,8 +33,14 @@ public class DisplayCliente  implements Runnable{
         menuInicial.display();
     }
 
-    public void showMenus(int idPedido){
-        List<String> menus = ln.menusDisponiveis();
+    public void showMenus(boolean idPedido){
+        List<String> menus;
+        if (!alergenios.isEmpty()){
+            menus = ln. criaNovasPropostasMenuAlergenio(alergenios);
+        }
+        else{
+            menus = ln.menusDisponiveis();
+        }
         Display menusDisponiveis = new Display("Menus Predefinidos", true);
 
         for (String menu : menus){
@@ -42,8 +50,16 @@ public class DisplayCliente  implements Runnable{
         menusDisponiveis.display();
     }
 
-    public void showProdutos(int idPedido){
-        List<String> produtos = ln.produtosDisponiveis();
+    public void showProdutos(boolean idPedido){
+        List<String> produtos ;
+        if (!alergenios.isEmpty()){
+            produtos = ln. criaNovasPropostasMenuAlergenio(alergenios);
+        }
+        else{
+            produtos = ln.produtosDisponiveis();
+        }
+
+
         Display produtosDisponiveis = new Display("Produtos", true);
 
         for(String produto : produtos){
@@ -54,12 +70,23 @@ public class DisplayCliente  implements Runnable{
     }
 
     public void selecionaAlergenios(){
+        boolean exit = false;
 
+        while(!exit){
+           String opcao = new InputDisplay<>("Escreva Alergenico (exit para sair)", String.class).display();
+           if (opcao.equals("exit")){
+               exit = true;
+               break;
+           }
+           alergenios.add(opcao);
+        }
+
+        showDisplayInicial(true);
     }
 
 
 
-    public void selecionaIngredientes(int idPedido, String produto, int isMenuStage, int idMenu, String menu){
+    public void selecionaIngredientes(boolean idPedido, String produto, int isMenuStage, int idMenu, String menu){
         List<String> ingredientes = ln.ingredientesDisponiveis(produto);
         Map<String, String> novosIngredientes = new HashMap<>();
 
@@ -80,15 +107,15 @@ public class DisplayCliente  implements Runnable{
         switch (isMenuStage){
             case 0: // produto sem ser menu
                     ingredientesDisponiveis.addOption("Adiconar ao Pedido",() -> {
-                        ln.adicionarProdutoAoPedido(produto,novosIngredientes,idPedido);
-                        showDisplayInicial(idPedido);
+                        ln.adicionarProdutoAoPedido(produto,novosIngredientes);
+                        showDisplayInicial(true);
                     });
                 break;
 
             case 1: // pratoPrincipal
                 ingredientesDisponiveis.addOption("Escolher Acompanhamento" , () -> {
                     ln.adicionarPratoPrincipalMenu(produto, novosIngredientes, idMenu);
-                    selecionaAcompanhamento(idMenu,menu, idMenu);
+                    selecionaAcompanhamento(idPedido,menu, idMenu);
                 }
                 );
                 break;
@@ -96,7 +123,7 @@ public class DisplayCliente  implements Runnable{
             case 2: //Acompanhamento
                 ingredientesDisponiveis.addOption("Escolher Bebida" , () -> {
                     ln.adicionarAcompanhamentoMenu(produto, novosIngredientes, idMenu);
-                    selecionaBebida(idMenu,menu, idMenu);
+                    selecionaBebida(idPedido,menu, idMenu);
                 });
                 break;
 
@@ -116,12 +143,12 @@ public class DisplayCliente  implements Runnable{
         ingredientesDisponiveis.display();
     }
 
-    public void selecionaPratoPrincipal(int idPedido, String pratoPrincipal){
-        int idMenu = ln.criarMenu(idPedido);
+    public void selecionaPratoPrincipal(boolean idPedido, String pratoPrincipal){
+        int idMenu = ln.criarMenu();
         selecionaIngredientes(idPedido, pratoPrincipal, 1, idMenu, pratoPrincipal);
     }
 
-    public void selecionaAcompanhamento(int idPedido, String  pratoPrincipal,int idMenu){
+    public void selecionaAcompanhamento(boolean idPedido, String  pratoPrincipal,int idMenu){
         List<String> acompanhamentos = ln.acompanhamentosDisponiveis(pratoPrincipal);
         Display acompanhamentosDisponiveis = new Display("Acompanhamentos", false);
 
@@ -132,7 +159,7 @@ public class DisplayCliente  implements Runnable{
         acompanhamentosDisponiveis.display();
     }
 
-    public void selecionaBebida(int idPedido, String menu, int idMenu){
+    public void selecionaBebida(boolean idPedido, String menu, int idMenu){
         List<String> bebidas = ln.bebidasDisponiveis(menu);
         Display bebidasDisponiveis = new Display("Bebidas", false);
 
@@ -156,7 +183,7 @@ public class DisplayCliente  implements Runnable{
         confecao.display();
     }
 
-    public void showPagamento(int idPedido){
+    public void showPagamento(boolean idPedido){
         Display pagamento = new Display("Total a pagar" + ln.getTotalPagar(), false);
         pagamento.addOption("MB WAY" , () -> showMbWay(idPedido));
         pagamento.addOption("Multibanco", () -> showMultibanco(idPedido));
@@ -164,7 +191,7 @@ public class DisplayCliente  implements Runnable{
         pagamento.display();
     }
 
-    public void showMbWay(int idPedido){
+    public void showMbWay(boolean idPedido){
         Display mbWay = new Display("Metodo Pagamento", false);
 
         mbWay.addInfoLine(
@@ -196,7 +223,7 @@ public class DisplayCliente  implements Runnable{
         mbWay.display();
     }
 
-    public void showMultibanco(int idPedido){
+    public void showMultibanco(boolean idPedido){
         int tentativas = 3;
         boolean acertou = false;
 
@@ -221,7 +248,7 @@ public class DisplayCliente  implements Runnable{
 
     }
 
-    public void showDinheiro(int idPedido){
+    public void showDinheiro(boolean idPedido){
         Display dinheiro= new Display("Pagamento Dinheiro", false);
 
         dinheiro.addInfoLine("Dirija-se ao Blacão de pagamento");
@@ -230,7 +257,7 @@ public class DisplayCliente  implements Runnable{
         dinheiro.display();
     }
 
-    public void showEntrega(int idPedido){
+    public void showEntrega(boolean idPedido){
         Display entrega = new Display("Selecione Entrega", false);
         entrega.addInfoLine("Pagamento Efetuado com sucesso");
 
@@ -245,21 +272,21 @@ public class DisplayCliente  implements Runnable{
         entrega.display();
     }
 
-    public void showNota(int idPedido){
+    public void showNota(boolean idPedido){
         String nota = new InputDisplay<>("Digite nota", String.class).display();
         ln.adicionarNotaAoPedido(nota);
-        showDisplayInicial(idPedido);
+        showDisplayInicial(true);
     }
 
     public void showTalao(){
         Display talao = new Display("Talão", false);
         talao.addInfoLine(ln.getTalao());
-        talao.addOption("Novo Pedido", this);
+        ln.submetePedido();
         talao.addOption("Sair", ()->System.exit(0));
         talao.display();
     }
 
     public void run(){
-        showDisplayInicial(-1);
+        showDisplayInicial(false);
     }
 }

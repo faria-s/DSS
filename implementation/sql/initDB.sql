@@ -13,13 +13,10 @@ USE `dss_restaurante`;
 -- Restaurantes
 -- =============================================================
 
-CREATE TABLE IF NOT EXISTS `restaurante` (
-                                             `id` INT NOT NULL AUTO_INCREMENT,
-                                             `nome` VARCHAR(255) NOT NULL,
-                                            `administrador` VARCHAR(255) NOT NULL,
-
-    PRIMARY KEY (`id`)
-    ) ENGINE = InnoDB;
+CREATE TABLE restaurante (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `restaurante_posto` (
                                                    `restaurante_id` INT NOT NULL,
@@ -37,14 +34,6 @@ CREATE TABLE IF NOT EXISTS `restaurante_funcionario` (
     CONSTRAINT `fk_rf_funcionario` FOREIGN KEY (`funcionario_id`) REFERENCES `funcionario` (`id`) ON DELETE CASCADE
     ) ENGINE = InnoDB;
 
-CREATE TABLE IF NOT EXISTS `restaurante_ingrediente` (
-                                                         `restaurante_id` INT NOT NULL,
-                                                         `ingrediente_nome` VARCHAR(255) NOT NULL,
-    PRIMARY KEY (`restaurante_id`, `ingrediente_nome`),
-    CONSTRAINT `fk_ri_restaurante` FOREIGN KEY (`restaurante_id`) REFERENCES `restaurante` (`id`) ON DELETE CASCADE,
-    CONSTRAINT `fk_ri_ingrediente` FOREIGN KEY (`ingrediente_nome`) REFERENCES `ingrediente` (`nome`) ON DELETE CASCADE
-    ) ENGINE = InnoDB;
-
 CREATE TABLE IF NOT EXISTS `restaurante_pedido` (
                                                     `restaurante_id` INT NOT NULL,
                                                     `pedido_id` INT NOT NULL,
@@ -56,36 +45,77 @@ CREATE TABLE IF NOT EXISTS `restaurante_pedido` (
 -- =============================================================
 -- Funcionários
 -- =============================================================
-CREATE TABLE IF NOT EXISTS `funcionario` (
-  `id` INT NOT NULL AUTO_INCREMENT,
-  `nome` VARCHAR(255) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE = InnoDB;
 
-CREATE TABLE IF NOT EXISTS `posto` (
-  `id` INT NOT NULL AUTO_INCREMENT,
-  `descricao` VARCHAR(255) NOT NULL,
-  `funcionario_id` INT NULL,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `fk_posto_funcionario`
-    FOREIGN KEY (`funcionario_id`) REFERENCES `funcionario` (`id`)
-    ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE = InnoDB;
+CREATE TABLE funcionario(
+    nrUtilizador VARCHAR(5) PRIMARY KEY,  -- e.g., F03
+    nome VARCHAR(255) NOT NULL,
+    password VARCHAR(255),
+    idPosto INT
+) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS `administrador` (
-  `username` VARCHAR(100) NOT NULL,
-  `password` VARCHAR(255) NOT NULL,
-  PRIMARY KEY (`username`)
-) ENGINE = InnoDB;
+
+CREATE TABLE gerentes (
+    nrUtilizador VARCHAR(5) PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    idRestaurante INT NOT NULL,
+
+    CONSTRAINT fk_gerente_restaurante
+        FOREIGN KEY (idRestaurante)
+        REFERENCES restaurante(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE admin(
+    nrUtilizador VARCHAR(5) PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+    password VARCHAR(255)
+) ENGINE=InnoDB;
+
+CREATE TABLE gerente_restaurante (
+    gerente_id VARCHAR(5) NOT NULL,
+    restaurante_id INT NOT NULL,
+    PRIMARY KEY (gerente_id, restaurante_id),
+    FOREIGN KEY (gerente_id) REFERENCES gerentes(nrUtilizador) ON DELETE CASCADE,
+    FOREIGN KEY (restaurante_id) REFERENCES restaurante(id) ON DELETE CASCADE
+);
+
+
+
+CREATE TABLE posto (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    descricao VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE posto_tarefa (
+    posto_id INT NOT NULL,
+    tarefa_id INT NOT NULL,
+    estado ENUM('EM_ESPERA','A_FAZER','A_REALIZAR','CONCLUIDA') NOT NULL DEFAULT 'A_FAZER',
+    PRIMARY KEY (posto_id, tarefa_id),
+    CONSTRAINT fk_pt_posto FOREIGN KEY (posto_id) REFERENCES posto(id) ON DELETE CASCADE,
+    CONSTRAINT fk_pt_tarefa FOREIGN KEY (tarefa_id) REFERENCES tarefa(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 
 -- =============================================================
 -- INGREDIENTES E ALERGÉNICOS
 -- =============================================================
 
-CREATE TABLE IF NOT EXISTS `ingrediente` (
-  `nome` VARCHAR(255) NOT NULL,
-  PRIMARY KEY (`nome`)
-) ENGINE = InnoDB;
+CREATE TABLE ingrediente (
+    nome VARCHAR(255) PRIMARY KEY
+) ENGINE=InnoDB;
+
+CREATE TABLE ingrediente_opcao_confecao (
+    ingrediente_nome VARCHAR(255) NOT NULL,
+    opcao VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (ingrediente_nome, opcao),
+    CONSTRAINT fk_ioc_ingrediente
+        FOREIGN KEY (ingrediente_nome)
+        REFERENCES ingrediente(nome)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `alergenico` (
   `nome` VARCHAR(255) NOT NULL,
@@ -100,51 +130,77 @@ CREATE TABLE IF NOT EXISTS `ingrediente_alergenico` (
   CONSTRAINT `fk_ia_alergenico` FOREIGN KEY (`alergenico_nome`) REFERENCES `alergenico` (`nome`) ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
-CREATE TABLE IF NOT EXISTS `ingrediente_opcao_confecao` (
-  `ingrediente_nome` VARCHAR(255) NOT NULL,
-  `opcao` VARCHAR(255) NOT NULL,
-  PRIMARY KEY (`ingrediente_nome`, `opcao`),
-  CONSTRAINT `fk_ioc_ingrediente`
-    FOREIGN KEY (`ingrediente_nome`) REFERENCES `ingrediente` (`nome`)
-    ON DELETE CASCADE
-) ENGINE = InnoDB;
+CREATE TABLE posto_stock (
+    posto_id INT NOT NULL,
+    ingrediente_nome VARCHAR(255) NOT NULL,
+    quantidade INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (posto_id, ingrediente_nome),
+    FOREIGN KEY (posto_id) REFERENCES posto(id) ON DELETE CASCADE,
+    FOREIGN KEY (ingrediente_nome) REFERENCES ingrediente(nome) ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 -- =============================================================
 -- PRODUTOS
 -- =============================================================
 
-CREATE TABLE IF NOT EXISTS `produto` (
-  `nome` VARCHAR(255) NOT NULL,
-  `preco` FLOAT NOT NULL DEFAULT 0,
-  PRIMARY KEY (`nome`)
-) ENGINE = InnoDB;
+CREATE TABLE produto (
+    nome VARCHAR(255) PRIMARY KEY,
+    preco FLOAT NOT NULL
+) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS `produto_ingrediente` (
-  `produto_nome` VARCHAR(255) NOT NULL,
-  `ingrediente_nome` VARCHAR(255) NOT NULL,
-  PRIMARY KEY (`produto_nome`, `ingrediente_nome`),
-  CONSTRAINT `fk_pi_produto` FOREIGN KEY (`produto_nome`) REFERENCES `produto` (`nome`) ON DELETE CASCADE,
-  CONSTRAINT `fk_pi_ingrediente` FOREIGN KEY (`ingrediente_nome`) REFERENCES `ingrediente` (`nome`) ON DELETE CASCADE
-) ENGINE = InnoDB;
+CREATE TABLE produto_ingrediente (
+    produto_nome VARCHAR(255) NOT NULL,
+    ingrediente_nome VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (produto_nome, ingrediente_nome),
+
+    CONSTRAINT fk_pi_produto
+        FOREIGN KEY (produto_nome)
+        REFERENCES produto(nome)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_pi_ingrediente
+        FOREIGN KEY (ingrediente_nome)
+        REFERENCES ingrediente(nome)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 -- =============================================================
 -- OPÇÕES DE PRODUTO
 -- =============================================================
 
-CREATE TABLE IF NOT EXISTS `opcoes_produto` (
-  `nome` VARCHAR(255) NOT NULL,
-  `preco` FLOAT NOT NULL,
-  PRIMARY KEY (`nome`)
-) ENGINE = InnoDB;
+CREATE TABLE opcoes_produto (
+    nome VARCHAR(255) PRIMARY KEY,
+    preco FLOAT NOT NULL
+) ENGINE=InnoDB;
 
--- Liga OpcoesProduto a Ingredientes disponíveis
-CREATE TABLE IF NOT EXISTS `opcoes_produto_ingrediente` (
-  `opcoes_produto_nome` VARCHAR(255) NOT NULL,
-  `ingrediente_nome` VARCHAR(255) NOT NULL,
-  PRIMARY KEY (`opcoes_produto_nome`, `ingrediente_nome`),
-  CONSTRAINT `fk_opi_opcoes` FOREIGN KEY (`opcoes_produto_nome`) REFERENCES `opcoes_produto` (`nome`) ON DELETE CASCADE,
-  CONSTRAINT `fk_opi_ingrediente` FOREIGN KEY (`ingrediente_nome`) REFERENCES `ingrediente` (`nome`) ON DELETE CASCADE
-) ENGINE = InnoDB;
+CREATE TABLE opcoes_produto_ingrediente (
+    opcoes_produto_nome VARCHAR(255) NOT NULL,
+    ingrediente_nome VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (opcoes_produto_nome, ingrediente_nome),
+
+    CONSTRAINT fk_opi_opcoes
+        FOREIGN KEY (opcoes_produto_nome)
+        REFERENCES opcoes_produto(nome)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_opi_ingrediente
+        FOREIGN KEY (ingrediente_nome)
+        REFERENCES ingrediente(nome)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+
+CREATE TABLE opcoes_produto_tarefa (
+  opcoes_produto_nome VARCHAR(255) NOT NULL,
+  tarefa_id INT NOT NULL,
+  PRIMARY KEY (opcoes_produto_nome, tarefa_id),
+  FOREIGN KEY (opcoes_produto_nome)
+      REFERENCES opcoes_produto(nome) ON DELETE CASCADE,
+  FOREIGN KEY (tarefa_id)
+      REFERENCES tarefa(id) ON DELETE CASCADE
+);
 
 -- =============================================================
 -- OPÇÕES DE MENU
@@ -174,15 +230,21 @@ CREATE TABLE IF NOT EXISTS `opcoes_menu_bebida` (
   CONSTRAINT `fk_omb_produto` FOREIGN KEY (`opcoes_produto_nome`) REFERENCES `opcoes_produto` (`nome`) ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
+
+
+
+
 -- =============================================================
 -- PEDIDOS
 -- =============================================================
 
-CREATE TABLE IF NOT EXISTS `pedido` (
-  `id` INT NOT NULL AUTO_INCREMENT,
-  `nota` TEXT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE = InnoDB;
+CREATE TABLE pedido (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nota TEXT,
+    entrega VARCHAR(50),
+    hora_inicio DATETIME,
+    hora_fim DATETIME
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `pedido_produto` (
   `id` INT NOT NULL AUTO_INCREMENT,
@@ -199,16 +261,31 @@ CREATE TABLE IF NOT EXISTS `pedido_produto` (
 -- TAREFAS
 -- =============================================================
 
-CREATE TABLE IF NOT EXISTS `tarefa` (
-  `id` INT NOT NULL AUTO_INCREMENT,
-  `tempo_exec_medio` INT NOT NULL DEFAULT 0,
-  `descricao` TEXT NULL,
-  `hora_inicio` DATETIME NULL,
-  `hora_fim` DATETIME NULL,
-  `tarefa_pai_id` INT NULL,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `fk_tarefa_pai` FOREIGN KEY (`tarefa_pai_id`) REFERENCES `tarefa` (`id`) ON DELETE CASCADE
-) ENGINE = InnoDB;
+CREATE TABLE IF NOT EXISTS opcoes_tarefa (
+    ingrediente_nome VARCHAR(255) NOT NULL,
+    descricao TEXT NOT NULL,
+    duracao INT NOT NULL,              -- segundos
+    tipo_posto VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (ingrediente_nome),
+    CONSTRAINT fk_ot_ingrediente
+        FOREIGN KEY (ingrediente_nome)
+        REFERENCES ingrediente(nome)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE tarefa (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    descricao TEXT NOT NULL,
+    duracao INT NOT NULL,
+    tipo_posto VARCHAR(255) NOT NULL,
+    estado ENUM('EM_ESPERA','A_FAZER','EM_PROCESSAMENTO','CONCLUIDA') NOT NULL,
+    is_ultima BOOLEAN NOT NULL DEFAULT FALSE,
+    pedido_id INT NOT NULL,
+    ingrediente_nome VARCHAR(255) NULL,
+    CONSTRAINT fk_tarefa_pedido FOREIGN KEY (pedido_id) REFERENCES pedido(id) ON DELETE CASCADE,
+    CONSTRAINT fk_tarefa_ingrediente FOREIGN KEY (ingrediente_nome) REFERENCES ingrediente(nome) ON DELETE RESTRICT
+) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `tarefa_ingrediente` (
   `tarefa_id` INT NOT NULL,

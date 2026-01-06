@@ -1,10 +1,10 @@
 package dss.ui;
 
-import dss.buisness.LNFacade;
+import dss.business.LNFacade;
 
 public class Interface implements Runnable {
     private final LNFacade LNFacade = new LNFacade();
-    private String modoOperacao; // cliente, 2 = gerente loja, 3 = admin
+    private String modoOperacao;
 
     public Interface(String args) {
         this.modoOperacao = args;
@@ -13,7 +13,9 @@ public class Interface implements Runnable {
     public void run() {
         if (modoOperacao.equals("cliente"))
             new DisplayCliente(LNFacade).run();
-     //   else if (modoOperacao.equals("gerente"))
-       //     new DisplayGerenteLoja(LNFacade).run();
+        else if (modoOperacao.equals("funcionario"))
+            new DisplayFuncionario(LNFacade).run();
+        else if (modoOperacao.equals("estatisticas"))
+            new DisplayEstatisticas(LNFacade).run();
     }
 }

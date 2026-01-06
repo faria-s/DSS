@@ -1,34 +1,14 @@
 package dss.data;
 
-import dss.buisness.SubPedido.Ingrediente;
-import dss.buisness.SubPedido.OpcoesIngrediente;
-import dss.buisness.SubPedido.OpcoesProduto;
+import dss.business.SubPedido.Ingrediente;
+import dss.business.SubPedido.OpcoesIngrediente;
+import dss.business.SubPedido.OpcoesProduto;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class OpcoesProdutoDAO {
-
-  public void adicionar(String nome) throws Exception {
-    try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-        "INSERT INTO opcoes_produto (nome) VALUES (?)")) {
-      stm.setString(1, nome);
-      stm.executeUpdate();
-    } catch (SQLException e) {
-      throw new Exception("Erro ao adicionar opção de produto: " + e.getMessage());
-    }
-  }
-
-  public void remover(String nome) throws Exception {
-    try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-        "DELETE FROM opcoes_produto WHERE nome = ?")) {
-      stm.setString(1, nome);
-      stm.executeUpdate();
-    } catch (SQLException e) {
-      throw new Exception("Erro ao remover opção de produto: " + e.getMessage());
-    }
-  }
 
   public OpcoesProduto get(String nome) throws Exception {
     try (PreparedStatement stm = Conexao.conexao.prepareStatement(
@@ -61,8 +41,7 @@ public class OpcoesProdutoDAO {
                 List<String> alergenicos = carregarAlergenicos(nomeIngrediente);  // pass name
                 Ingrediente ing = new Ingrediente(
                         nomeIngrediente,
-                        "Padrão",      // or some default confecao value
-                        alergenicos
+                        "Padrão"
                 );
                 List<String> opcoesConfecao = carregarOpcoesConfecao(nomeProduto, nomeIngrediente);  // pass name
                 ingredientes.add(new OpcoesIngrediente(ing, opcoesConfecao));
@@ -97,7 +76,8 @@ public class OpcoesProdutoDAO {
         return opcoes;
     }
 
-  public boolean existe(String nome) throws Exception {
+
+    public boolean existe(String nome) throws Exception {
     try (PreparedStatement stm = Conexao.conexao.prepareStatement(
         "SELECT nome FROM opcoes_produto WHERE nome = ?")) {
       stm.setString(1, nome);
@@ -121,4 +101,7 @@ public class OpcoesProdutoDAO {
       throw new Exception("Erro ao obter chaves: " + e.getMessage());
     }
   }
+
+
+
 }

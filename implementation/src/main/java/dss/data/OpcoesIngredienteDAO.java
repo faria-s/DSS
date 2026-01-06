@@ -1,7 +1,7 @@
 package dss.data;
 
-import dss.buisness.SubPedido.Ingrediente;
-import dss.buisness.SubPedido.OpcoesIngrediente;
+import dss.business.SubPedido.Ingrediente;
+import dss.business.SubPedido.OpcoesIngrediente;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -14,9 +14,6 @@ import java.util.List;
  */
 public class OpcoesIngredienteDAO {
 
-    /* =========================
-       GET (key-based access)
-       ========================= */
     public OpcoesIngrediente get(String nomeIngrediente) throws Exception {
         try (PreparedStatement stm = Conexao.conexao.prepareStatement(
                 "SELECT nome FROM ingrediente WHERE nome = ?")) {
@@ -28,12 +25,10 @@ public class OpcoesIngredienteDAO {
                 throw new Exception("Ingrediente não encontrado.");
             }
 
-            // Use nomeIngrediente as identifier
             List<String> alergenicos = carregarAlergenicos(nomeIngrediente);
             Ingrediente ingrediente = new Ingrediente(
                     nomeIngrediente,
-                    "Padrão", // default confeção; adjust if needed
-                    alergenicos
+                    "Padrão"
             );
 
             List<String> opcoesConfecao = carregarOpcoesConfecao(nomeIngrediente);
@@ -70,9 +65,7 @@ public class OpcoesIngredienteDAO {
         }
         return alergenicos;
     }
-    /* =========================
-       EXISTS
-       ========================= */
+
     public boolean existe(String nomeIngrediente) throws Exception {
         try (PreparedStatement stm = Conexao.conexao.prepareStatement(
                 "SELECT nome FROM ingrediente WHERE nome = ?")) {
@@ -86,70 +79,4 @@ public class OpcoesIngredienteDAO {
         }
     }
 
-    /* =========================
-       KEYS
-       ========================= */
-    public List<String> getAllKeys() throws Exception {
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-                "SELECT nome FROM ingrediente")) {
-
-            ResultSet rs = stm.executeQuery();
-            List<String> keys = new ArrayList<>();
-
-            while (rs.next()) {
-                keys.add(rs.getString("nome"));
-            }
-            return keys;
-
-        } catch (SQLException e) {
-            throw new Exception("Erro ao obter ingredientes: " + e.getMessage());
-        }
-    }
-
-    /* =========================
-       VALUES
-       ========================= */
-    public List<OpcoesIngrediente> getAll() throws Exception {
-        List<OpcoesIngrediente> result = new ArrayList<>();
-
-        for (String nome : getAllKeys()) {
-            result.add(get(nome));
-        }
-        return result;
-    }
-
-    /* =========================
-       HELPERS (private)
-       ========================= */
-    private List<String> carregarOpcoesConfecao(int ingredienteId) throws SQLException {
-        List<String> opcoes = new ArrayList<>();
-
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-                "SELECT opcao FROM opcoes_confecao WHERE ingrediente_id = ?")) {
-
-            stm.setInt(1, ingredienteId);
-            ResultSet rs = stm.executeQuery();
-
-            while (rs.next()) {
-                opcoes.add(rs.getString("opcao"));
-            }
-        }
-        return opcoes;
-    }
-
-    private List<String> carregarAlergenicos(int ingredienteId) throws SQLException {
-        List<String> alergenicos = new ArrayList<>();
-
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-                "SELECT nome FROM alergenico WHERE ingrediente_id = ?")) {
-
-            stm.setInt(1, ingredienteId);
-            ResultSet rs = stm.executeQuery();
-
-            while (rs.next()) {
-                alergenicos.add(rs.getString("nome"));
-            }
-        }
-        return alergenicos;
-    }
 }

@@ -3,6 +3,7 @@ package dss.business.SubPedido;
 import dss.data.*;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -27,9 +28,9 @@ public class GesPedidoFacade implements IGesPedido {
         this.opcoesProdutoDAO = new OpcoesProdutoDAO();
         this.opcoesIngredienteDAO = new OpcoesIngredienteDAO();
 
-        try{
-            this.idPedido = pedidoDAO.getNextId();
-        } catch (Exception e){
+        try {
+            this.idPedido = calcularProximoId();
+        } catch (Exception e) {
             throw new RuntimeException("Erro ao obter prox id pedido", e);
         }
     }
@@ -55,20 +56,19 @@ public class GesPedidoFacade implements IGesPedido {
      * =======================
      */
 
-    public int criarMenu(){
+    public int criarMenu() {
 
-        if (this.pedidoAtual == null){
+        if (this.pedidoAtual == null) {
             criarPedido();
         }
 
         return this.pedidoAtual.criaAdicionaMenu();
     }
 
-
     @Override
     public List<String> getMenusDisponiveis() {
         try {
-            return opcoesMenuDAO.getAllKeys();
+            return opcoesMenuDAO.keySet();
         } catch (Exception e) {
             throw new RuntimeException("Erro ao obter menus disponíveis", e);
         }
@@ -108,15 +108,14 @@ public class GesPedidoFacade implements IGesPedido {
                     .getConfecaoDefault();
         } catch (Exception e) {
             throw new IllegalArgumentException(
-                    "Erro ao obter confeção default do ingrediente: " + ingrediente, e
-            );
+                    "Erro ao obter confeção default do ingrediente: " + ingrediente, e);
         }
     }
 
     @Override
     public List<String> getProdutosDisponiveis() {
         try {
-            return opcoesProdutoDAO.getAllKeys();
+            return opcoesProdutoDAO.keySet();
         } catch (Exception e) {
             throw new RuntimeException("Erro ao obter produtos disponíveis", e);
         }
@@ -140,8 +139,7 @@ public class GesPedidoFacade implements IGesPedido {
 
         } catch (Exception e) {
             throw new IllegalArgumentException(
-                    "Erro ao obter opções de confeção para ingrediente: " + ingrediente, e
-            );
+                    "Erro ao obter opções de confeção para ingrediente: " + ingrediente, e);
         }
     }
 
@@ -151,23 +149,31 @@ public class GesPedidoFacade implements IGesPedido {
      * =======================
      */
 
-    public boolean criarPedido(){
+    public boolean criarPedido() {
         this.pedidoAtual = new Pedido(idPedido);
-        try{
-            this.idPedido = pedidoDAO.getNextId();
-        } catch (Exception e){
+        try {
+            this.idPedido = calcularProximoId();
+        } catch (Exception e) {
             throw new RuntimeException("Erro ao obter prox id pedido", e);
         }
-        if (this.pedidoAtual != null)
-            return true;
-        else
-            return false;
+        return this.pedidoAtual != null;
+    }
+
+    /**
+     * Calcula o próximo ID disponível usando keySet (interface Map).
+     */
+    private int calcularProximoId() throws Exception {
+        List<Integer> ids = pedidoDAO.keySet();
+        if (ids.isEmpty()) {
+            return 1;
+        }
+        return Collections.max(ids) + 1;
     }
 
     @Override
-    public void adicionarProdutoAoPedido(String produto,Map<String,String> ingredientes) {
+    public void adicionarProdutoAoPedido(String produto, Map<String, String> ingredientes) {
         try {
-            if (this.pedidoAtual == null){
+            if (this.pedidoAtual == null) {
                 criarPedido();
             }
 
@@ -181,8 +187,8 @@ public class GesPedidoFacade implements IGesPedido {
 
     @Override
     public void adicionarPratoPrincipalMenu(String produto,
-                                            Map<String, String> ingredientes,
-                                            int idMenu) {
+            Map<String, String> ingredientes,
+            int idMenu) {
         try {
             if (this.pedidoAtual == null) {
                 criarPedido();
@@ -213,11 +219,10 @@ public class GesPedidoFacade implements IGesPedido {
         }
     }
 
-
     @Override
     public void adicionarBebidaMenu(String produto, Map<String, String> ingredientes, int idMenu) {
         try {
-            if (this.pedidoAtual == null){
+            if (this.pedidoAtual == null) {
                 criarPedido();
             }
 
@@ -231,16 +236,19 @@ public class GesPedidoFacade implements IGesPedido {
 
     }
 
-
     @Override
     public void adicionarMenuAoPedidoDAO(String bebida, String acompanhamento, String menu, int idPedido) {
         try {
-            if (!pedidoDAO.existe(idPedido))
-                throw new IllegalStateException("Pedido inexistente: " + idPedido);
+            // Get the pedido
+            Pedido pedido = pedidoDAO.get(idPedido);
 
-            pedidoDAO.adicionarProduto(idPedido, menu, 1, getPreco(menu));
-            pedidoDAO.adicionarProduto(idPedido, bebida, 1, getPreco(bebida));
-            pedidoDAO.adicionarProduto(idPedido, acompanhamento, 1, getPreco(acompanhamento));
+            // Add products to the pedido object
+            pedido.addProduto(new Produto(menu, null, getPreco(menu)));
+            pedido.addProduto(new Produto(bebida, null, getPreco(bebida)));
+            pedido.addProduto(new Produto(acompanhamento, null, getPreco(acompanhamento)));
+
+            // Save the updated pedido
+            pedidoDAO.put(idPedido, pedido);
         } catch (Exception e) {
             throw new RuntimeException("Erro ao adicionar menu ao pedido", e);
         }
@@ -268,17 +276,17 @@ public class GesPedidoFacade implements IGesPedido {
     @Override
     public void apagarPedido(int idPedido) {
         try {
-            pedidoDAO.remover(idPedido);
+            pedidoDAO.remove(idPedido);
         } catch (Exception e) {
             throw new RuntimeException("Erro ao apagar pedido", e);
         }
     }
 
     @Override
-    public void defineEntrega(String entrega){
-        try{
+    public void defineEntrega(String entrega) {
+        try {
             this.pedidoAtual.setEntrega(entrega);
-        } catch (Exception e){
+        } catch (Exception e) {
             throw new RuntimeException("Erro ao definir método entrega", e);
         }
     }
@@ -293,7 +301,7 @@ public class GesPedidoFacade implements IGesPedido {
     public List<String> criaNovasPropostasMenu(List<String> alergenio) {
         try {
             List<String> propostas = new ArrayList<>();
-            for (String menu : opcoesMenuDAO.getAllKeys()) {
+            for (String menu : opcoesMenuDAO.keySet()) {
                 OpcoesMenu om = opcoesMenuDAO.get(menu);
                 if (!om.contemAlergenio(alergenio)) {
                     propostas.add(menu);
@@ -309,7 +317,7 @@ public class GesPedidoFacade implements IGesPedido {
     public List<String> criaNovasPropostasProduto(List<String> alergenio) {
         try {
             List<String> propostas = new ArrayList<>();
-            for (String prod : opcoesProdutoDAO.getAllKeys()) {
+            for (String prod : opcoesProdutoDAO.keySet()) {
                 OpcoesProduto op = opcoesProdutoDAO.get(prod);
                 if (!op.contemAlergenico(alergenio)) {
                     propostas.add(prod);
@@ -327,26 +335,30 @@ public class GesPedidoFacade implements IGesPedido {
     }
 
     @Override
-    public float getTotalPagar(){
+    public float getTotalPagar() {
         return this.pedidoAtual.calcularTotal();
     }
 
     @Override
-    public String getTalao(){
+    public String getTalao() {
         return this.pedidoAtual.toString();
     }
 
     @Override
-    public Pedido submetePedido(){
-        try{
-            pedidoDAO.inserir(this.pedidoAtual);
+    public Pedido submetePedido() {
+        try {
+            // Define hora de início se não estiver definida (lógica de negócio)
+            if (this.pedidoAtual.getHoraInicio() == null) {
+                this.pedidoAtual.setHoraInicio(java.time.LocalDateTime.now());
+            }
+
+            pedidoDAO.put(this.pedidoAtual.getId(), this.pedidoAtual);
             Pedido pedido = this.pedidoAtual;
             this.pedidoAtual = null;
             return pedido;
-        }catch (Exception e){
-            throw new RuntimeException ("Erro a submeter Pedido", e);
+        } catch (Exception e) {
+            throw new RuntimeException("Erro a submeter Pedido", e);
         }
     }
-
 
 }

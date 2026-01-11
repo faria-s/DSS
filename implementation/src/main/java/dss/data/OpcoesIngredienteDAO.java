@@ -25,11 +25,9 @@ public class OpcoesIngredienteDAO {
                 throw new Exception("Ingrediente não encontrado.");
             }
 
-            List<String> alergenicos = carregarAlergenicos(nomeIngrediente);
             Ingrediente ingrediente = new Ingrediente(
                     nomeIngrediente,
-                    "Padrão"
-            );
+                    "Padrão");
 
             List<String> opcoesConfecao = carregarOpcoesConfecao(nomeIngrediente);
 
@@ -37,6 +35,19 @@ public class OpcoesIngredienteDAO {
 
         } catch (SQLException e) {
             throw new Exception("Erro ao obter opções do ingrediente: " + e.getMessage());
+        }
+    }
+
+    public boolean containsKey(String nomeIngrediente) throws Exception {
+        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
+                "SELECT nome FROM ingrediente WHERE nome = ?")) {
+
+            stm.setString(1, nomeIngrediente);
+            ResultSet rs = stm.executeQuery();
+            return rs.next();
+
+        } catch (SQLException e) {
+            throw new Exception("Erro ao verificar ingrediente: " + e.getMessage());
         }
     }
 
@@ -52,31 +63,4 @@ public class OpcoesIngredienteDAO {
         }
         return opcoes;
     }
-
-    private List<String> carregarAlergenicos(String nomeIngrediente) throws SQLException {
-        List<String> alergenicos = new ArrayList<>();
-        String sql = "SELECT alergenico_nome FROM ingrediente_alergenico WHERE ingrediente_nome = ?";
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setString(1, nomeIngrediente);
-            ResultSet rs = stm.executeQuery();
-            while (rs.next()) {
-                alergenicos.add(rs.getString("alergenico_nome"));
-            }
-        }
-        return alergenicos;
-    }
-
-    public boolean existe(String nomeIngrediente) throws Exception {
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-                "SELECT nome FROM ingrediente WHERE nome = ?")) {
-
-            stm.setString(1, nomeIngrediente);
-            ResultSet rs = stm.executeQuery();
-            return rs.next();
-
-        } catch (SQLException e) {
-            throw new Exception("Erro ao verificar ingrediente: " + e.getMessage());
-        }
-    }
-
 }

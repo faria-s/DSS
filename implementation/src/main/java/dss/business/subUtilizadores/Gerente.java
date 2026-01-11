@@ -3,19 +3,13 @@ package dss.business.subUtilizadores;
 import dss.business.SubAdministracao.Restaurante;
 
 public class Gerente extends Utilizador {
-    private String nome;
     private Restaurante restaurante;
 
     public Gerente(String nrUtilizador, String password, String nome) {
-        super(nrUtilizador, password);
-        this.nome = nome;
+        super(nrUtilizador, password, nome);
     }
 
-    public String getNome() {
-        return this.nome;
-    }
-
-    public Restaurante getRestaurante(){
+    public Restaurante getRestaurante() {
         return this.restaurante;
     }
 

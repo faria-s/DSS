@@ -5,25 +5,33 @@ import java.util.LinkedList;
 import java.util.Map;
 import java.util.Queue;
 
-
 public class Posto {
     private int id;
     private String descricao;
-    private Map<String, Integer> stock;     //key: nomeIngrediente , value: numeroStock
+    private Map<String, Integer> stock; // key: nomeIngrediente , value: numeroStock
 
     private Queue<Tarefa> aFazer = new LinkedList<>();
-    private Queue<Tarefa> emEspera = new LinkedList<>();    private Tarefa aRealizar;
+    private Queue<Tarefa> emEspera = new LinkedList<>();
+    private Tarefa aRealizar;
 
-
-    public Posto( String descricao, int idPosto) {
+    public Posto(String descricao, int idPosto) {
         this.id = idPosto;
         this.descricao = descricao;
         this.aFazer = new ArrayDeque<Tarefa>();
-        this.emEspera= new ArrayDeque<Tarefa>();
+        this.emEspera = new ArrayDeque<Tarefa>();
         this.aRealizar = null;
+        this.stock = new java.util.HashMap<>();
     }
 
-    public int getId(){
+    public Map<String, Integer> getStock() {
+        return stock;
+    }
+
+    public void setStock(Map<String, Integer> stock) {
+        this.stock = stock != null ? stock : new java.util.HashMap<>();
+    }
+
+    public int getId() {
         return this.id;
     }
 
@@ -36,10 +44,10 @@ public class Posto {
     }
 
     public String popTarefa() {
-        try{
-            this.aRealizar =  aFazer.poll();
+        try {
+            this.aRealizar = aFazer.poll();
             return this.aRealizar.getDescricao();
-        } catch (Exception e){
+        } catch (Exception e) {
             throw new RuntimeException("Erro ao começar Tarefa: ", e);
         }
     }
@@ -57,9 +65,11 @@ public class Posto {
         aRealizar = null;
     }
 
-     /* ======================
-       Queue setters
-       ====================== */
+    /*
+     * ======================
+     * Queue setters
+     * ======================
+     */
 
     public void setAFazer(Queue<Tarefa> aFazer) {
         if (aFazer == null) {
@@ -81,9 +91,11 @@ public class Posto {
         this.aRealizar = aRealizar;
     }
 
-    /* ======================
-       Optional getters
-       ====================== */
+    /*
+     * ======================
+     * Getters
+     * ======================
+     */
 
     public Queue<Tarefa> getAFazer() {
         return new LinkedList<>(aFazer);
@@ -96,7 +108,6 @@ public class Posto {
     public Tarefa getARealizar() {
         return aRealizar;
     }
-
 
     @Override
     public String toString() {

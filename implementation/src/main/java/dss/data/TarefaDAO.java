@@ -13,109 +13,79 @@ import java.util.List;
  * DAO para a entidade Tarefa.
  */
 public class TarefaDAO {
-    IngredienteDAO ingredienteDAO = new IngredienteDAO();
-    PedidoDAO pedidoDAO = new PedidoDAO();
 
-    public int addTarefa(int postoId, Tarefa tarefa) throws Exception {
-
-        String sqlTarefa = """
-        INSERT INTO tarefa 
-        (duracao, descricao, tipo_posto, estado, is_ultima, pedido_id, ingrediente_nome)
-        VALUES (?, ?, ?, 'A_FAZER', ?, ?, ?)
-    """;
-
-        String sqlPostoTarefa = "INSERT INTO posto_tarefa (posto_id, tarefa_id, estado) VALUES (?, ?, 'A_FAZER')";
-
-        try {
-            Conexao.conexao.setAutoCommit(false);
-
-            int tarefaId;
-            try (PreparedStatement stm = Conexao.conexao.prepareStatement(sqlTarefa, Statement.RETURN_GENERATED_KEYS)) {
-                stm.setInt(1, tarefa.getDuracao());
-                stm.setString(2, tarefa.getDescricao());
-                stm.setString(3, tarefa.getTipoPosto());
-                stm.setBoolean(4, tarefa.isUltima());
-                stm.setInt(5, tarefa.getPedido().getId());
-                stm.setString(6, tarefa.getIngrediente() != null ? tarefa.getIngrediente().getNomeIngrediente() : null);
-                stm.executeUpdate();
-
-                try (ResultSet keys = stm.getGeneratedKeys()) {
-                    if (keys.next()) {
-                        tarefaId = keys.getInt(1);
-                    } else {
-                        throw new Exception("Não foi possível recuperar o ID da tarefa.");
-                    }
-                }
-            }
-
-            try (PreparedStatement stm = Conexao.conexao.prepareStatement(sqlPostoTarefa)) {
-                stm.setInt(1, postoId);
-                stm.setInt(2, tarefaId);
-                stm.executeUpdate();
-            }
-
-            Conexao.conexao.commit();
-            return tarefaId;
-
-        } catch (SQLException e) {
-            Conexao.conexao.rollback();
-            throw new Exception("Erro ao adicionar tarefa ao posto: " + e.getMessage(), e);
-        } finally {
-            Conexao.conexao.setAutoCommit(true);
-        }
-    }
-
-
-    public void comecarTarefa(int tarefaId) throws Exception {
-        String sql = "UPDATE tarefa SET estado = 'EM_PROCESSAMENTO' WHERE id = ?";
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setInt(1, tarefaId);
-            stm.executeUpdate();
-        } catch (SQLException e) {
-            throw new Exception("Erro ao começar tarefa", e);
-        }
-    }
-
-
-    public void adiarTarefa(int tarefaId) throws Exception {
-        String sql = "UPDATE tarefa SET estado = 'EM_ESPERA' WHERE id = ?";
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setInt(1, tarefaId);
-            stm.executeUpdate();
-        } catch (SQLException e) {
-            throw new Exception("Erro ao adiar tarefa", e);
-        }
-    }
-
-    public void resumirTarefa(int tarefaId) throws Exception {
-        String sql = "UPDATE tarefa SET estado = 'A_FAZER' WHERE id = ? AND estado = 'EM_ESPERA'";
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setInt(1, tarefaId);
-            int updated = stm.executeUpdate();
-            if (updated == 0) {
-                throw new Exception("Tarefa não está em EM_ESPERA ou não existe: " + tarefaId);
-            }
-        } catch (SQLException e) {
-            throw new Exception("Erro ao retomar tarefa", e);
-        }
-    }
-
-
-    // Get tarefa by ID
     public Tarefa get(int id) throws Exception {
         String sql = "SELECT * FROM tarefa WHERE id = ?";
         try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
             stm.setInt(1, id);
             ResultSet rs = stm.executeQuery();
-            if (!rs.next()) throw new Exception("Tarefa não encontrada.");
+            if (!rs.next()) {
+                return null;
+            }
             return buildTarefa(rs);
         } catch (SQLException e) {
             throw new Exception("Erro ao obter Tarefa: " + e.getMessage(), e);
         }
     }
 
+    public int put(Integer id, Tarefa tarefa) throws Exception {
+        if (tarefa == null) {
+            throw new IllegalArgumentException("Tarefa não pode ser null");
+        }
 
-    public boolean existe(int id) throws Exception {
+        String sql;
+        if (id == null) {
+            sql = """
+                    INSERT INTO tarefa (duracao, descricao, tipo_posto, estado, is_ultima, pedido_id, ingrediente_nome)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """;
+        } else {
+            sql = """
+                    UPDATE tarefa SET duracao = ?, descricao = ?, tipo_posto = ?, estado = ?, is_ultima = ?, pedido_id = ?, ingrediente_nome = ?
+                    WHERE id = ?
+                    """;
+        }
+
+        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            stm.setInt(1, tarefa.getDuracao());
+            stm.setString(2, tarefa.getDescricao());
+            stm.setString(3, tarefa.getTipoPosto());
+            stm.setString(4, tarefa.getEstado().name());
+            stm.setBoolean(5, tarefa.isUltima());
+            stm.setInt(6, tarefa.getPedido().getId());
+            stm.setString(7, tarefa.getIngrediente() != null ? tarefa.getIngrediente().getNomeIngrediente() : null);
+
+            if (id != null) {
+                stm.setInt(8, id);
+            }
+
+            stm.executeUpdate();
+
+            if (id == null) {
+                try (ResultSet keys = stm.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        return keys.getInt(1);
+                    }
+                }
+                return -1;
+            }
+            return id;
+        } catch (SQLException e) {
+            throw new Exception("Erro ao guardar Tarefa: " + e.getMessage(), e);
+        }
+    }
+
+    public void remove(int id) throws Exception {
+        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
+                "DELETE FROM tarefa WHERE id = ?")) {
+            stm.setInt(1, id);
+            stm.executeUpdate();
+        } catch (SQLException e) {
+            throw new Exception("Erro ao remover Tarefa: " + e.getMessage(), e);
+        }
+    }
+
+    public boolean containsKey(int id) throws Exception {
         try (PreparedStatement stm = Conexao.conexao.prepareStatement(
                 "SELECT id FROM tarefa WHERE id = ?")) {
             stm.setInt(1, id);
@@ -126,6 +96,19 @@ public class TarefaDAO {
         }
     }
 
+    public List<Integer> keySet() throws Exception {
+        List<Integer> ids = new ArrayList<>();
+        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
+                "SELECT id FROM tarefa")) {
+            ResultSet rs = stm.executeQuery();
+            while (rs.next()) {
+                ids.add(rs.getInt("id"));
+            }
+            return ids;
+        } catch (SQLException e) {
+            throw new Exception("Erro ao obter IDs de tarefas: " + e.getMessage(), e);
+        }
+    }
 
     private Tarefa buildTarefa(ResultSet rs) throws Exception {
         try {
@@ -136,20 +119,26 @@ public class TarefaDAO {
                 throw new Exception("Estado inválido da tarefa: " + rs.getString("estado"));
             }
 
-            Ingrediente ingrediente =
-                    ingredienteDAO.get(rs.getString("ingrediente_nome"));
-            if (ingrediente == null) {
-                throw new Exception(
-                        "Ingrediente não encontrado: " + rs.getString("ingrediente_nome")
-                );
+            String ingredienteNome = rs.getString("ingrediente_nome");
+            Ingrediente ingrediente = null;
+            if (ingredienteNome != null) {
+                ingrediente = new Ingrediente(ingredienteNome);
             }
 
-            Pedido pedido =
-                    pedidoDAO.get(rs.getInt("pedido_id"));
-            if (pedido == null) {
-                throw new Exception(
-                        "Pedido não encontrado: " + rs.getInt("pedido_id")
-                );
+            int pedidoId = rs.getInt("pedido_id");
+            Pedido pedido;
+            try (PreparedStatement stmPed = Conexao.conexao.prepareStatement(
+                    "SELECT * FROM pedido WHERE id = ?")) {
+                stmPed.setInt(1, pedidoId);
+                ResultSet rsPed = stmPed.executeQuery();
+                if (!rsPed.next()) {
+                    throw new Exception("Pedido não encontrado: " + pedidoId);
+                }
+                pedido = new Pedido(pedidoId);
+                String nota = rsPed.getString("nota");
+                if (nota != null) {
+                    pedido.setNota(nota);
+                }
             }
 
             return new Tarefa(
@@ -159,37 +148,10 @@ public class TarefaDAO {
                     ingrediente,
                     pedido,
                     estado,
-                    rs.getBoolean("is_ultima")
-            );
+                    rs.getBoolean("is_ultima"));
 
         } catch (SQLException e) {
-            throw new Exception("Erro ao construir Tarefa a partir do ResultSet", e);
+            throw new Exception("Erro ao construir Tarefa", e);
         }
     }
-
-    public List<Tarefa> getByPostoAndEstado(int postoId, EstadoTarefa estado)
-            throws Exception {
-
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-                """
-                SELECT *
-                FROM tarefa
-                WHERE posto_id = ?
-                  AND estado = ?
-                ORDER BY ordem
-                """
-        )) {
-            stm.setInt(1, postoId);
-            stm.setString(2, estado.name());
-
-            ResultSet rs = stm.executeQuery();
-            List<Tarefa> tarefas = new ArrayList<>();
-
-            while (rs.next()) {
-                tarefas.add(buildTarefa(rs));
-            }
-            return tarefas;
-        }
-    }
-
 }

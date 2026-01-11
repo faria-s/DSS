@@ -19,12 +19,11 @@ public class AdministradorDAO {
             return new Administrador(
                     rs.getString("nrUtilizador"),
                     rs.getString("password"),
-                    rs.getString("nome")
-            );
+                    rs.getString("nome"));
         }
     }
 
-    public boolean existe(String nrUtilizador, String pass) throws Exception {
+    public boolean containsKey(String nrUtilizador, String pass) throws Exception {
         String sql = "SELECT 1 FROM gerentes WHERE nrUtilizador = ? AND password = ?";
         try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
             stm.setString(1, nrUtilizador);

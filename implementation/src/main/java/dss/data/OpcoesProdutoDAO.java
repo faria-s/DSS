@@ -25,59 +25,7 @@ public class OpcoesProdutoDAO {
     }
   }
 
-    private List<OpcoesIngrediente> carregarIngredientes(String nomeProduto) throws SQLException {
-        List<OpcoesIngrediente> ingredientes = new ArrayList<>();
-        String sql = """
-            SELECT i.nome
-            FROM ingrediente i
-            JOIN opcoes_produto_ingrediente opi ON i.nome = opi.ingrediente_nome
-            WHERE opi.opcoes_produto_nome = ?
-    """;
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setString(1, nomeProduto);
-            ResultSet rs = stm.executeQuery();
-            while (rs.next()) {
-                String nomeIngrediente = rs.getString("nome");
-                List<String> alergenicos = carregarAlergenicos(nomeIngrediente);  // pass name
-                Ingrediente ing = new Ingrediente(
-                        nomeIngrediente,
-                        "Padrão"
-                );
-                List<String> opcoesConfecao = carregarOpcoesConfecao(nomeProduto, nomeIngrediente);  // pass name
-                ingredientes.add(new OpcoesIngrediente(ing, opcoesConfecao));
-            }
-        }
-        return ingredientes;
-    }
-
-    private List<String> carregarAlergenicos(String nomeIngrediente) throws SQLException {
-        List<String> alergenicos = new ArrayList<>();
-        String sql = "SELECT alergenico_nome FROM ingrediente_alergenico WHERE ingrediente_nome = ?";
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setString(1, nomeIngrediente);
-            ResultSet rs = stm.executeQuery();
-            while (rs.next()) {
-                alergenicos.add(rs.getString("alergenico_nome"));
-            }
-        }
-        return alergenicos;
-    }
-
-    private List<String> carregarOpcoesConfecao(String nomeProduto, String nomeIngrediente) throws SQLException {
-        List<String> opcoes = new ArrayList<>();
-        String sql = "SELECT opcao FROM ingrediente_opcao_confecao WHERE ingrediente_nome = ?";
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setString(1, nomeIngrediente);
-            ResultSet rs = stm.executeQuery();
-            while (rs.next()) {
-                opcoes.add(rs.getString("opcao"));
-            }
-        }
-        return opcoes;
-    }
-
-
-    public boolean existe(String nome) throws Exception {
+  public boolean containsKey(String nome) throws Exception {
     try (PreparedStatement stm = Conexao.conexao.prepareStatement(
         "SELECT nome FROM opcoes_produto WHERE nome = ?")) {
       stm.setString(1, nome);
@@ -88,7 +36,7 @@ public class OpcoesProdutoDAO {
     }
   }
 
-  public List<String> getAllKeys() throws Exception {
+  public List<String> keySet() throws Exception {
     try (PreparedStatement stm = Conexao.conexao.prepareStatement(
         "SELECT nome FROM opcoes_produto")) {
       ResultSet rs = stm.executeQuery();
@@ -102,6 +50,39 @@ public class OpcoesProdutoDAO {
     }
   }
 
+  private List<OpcoesIngrediente> carregarIngredientes(String nomeProduto) throws SQLException {
+    List<OpcoesIngrediente> ingredientes = new ArrayList<>();
+    String sql = """
+                SELECT i.nome
+                FROM ingrediente i
+                JOIN opcoes_produto_ingrediente opi ON i.nome = opi.ingrediente_nome
+                WHERE opi.opcoes_produto_nome = ?
+        """;
+    try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
+      stm.setString(1, nomeProduto);
+      ResultSet rs = stm.executeQuery();
+      while (rs.next()) {
+        String nomeIngrediente = rs.getString("nome");
+        Ingrediente ing = new Ingrediente(
+            nomeIngrediente,
+            "Padrão");
+        List<String> opcoesConfecao = carregarOpcoesConfecao(nomeProduto, nomeIngrediente); // pass name
+        ingredientes.add(new OpcoesIngrediente(ing, opcoesConfecao));
+      }
+    }
+    return ingredientes;
+  }
 
-
+  private List<String> carregarOpcoesConfecao(String nomeProduto, String nomeIngrediente) throws SQLException {
+    List<String> opcoes = new ArrayList<>();
+    String sql = "SELECT opcao FROM ingrediente_opcao_confecao WHERE ingrediente_nome = ?";
+    try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
+      stm.setString(1, nomeIngrediente);
+      ResultSet rs = stm.executeQuery();
+      while (rs.next()) {
+        opcoes.add(rs.getString("opcao"));
+      }
+    }
+    return opcoes;
+  }
 }

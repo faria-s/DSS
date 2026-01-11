@@ -5,7 +5,7 @@ import java.util.List;
 public class OpcoesProduto {
     private String nomeProduto;
     private List<OpcoesIngrediente> ingredientesDisponiveis;
-    private List<String> Alergenicos;
+    private List<String> alergenicos;
 
     public OpcoesProduto(String nomeProduto, List<OpcoesIngrediente> ingredientesDisponiveis) {
         this.nomeProduto = nomeProduto;
@@ -23,7 +23,8 @@ public class OpcoesProduto {
     public List<String> getIngredientesDisponiveis() {
         return this.ingredientesDisponiveis.stream()
                 .map(oi -> oi.getIngrediente().getNomeIngrediente())
-                .toList();    }
+                .toList();
+    }
 
     public void setIngredientesDisponiveis(List<OpcoesIngrediente> ingredientesDisponiveis) {
         this.ingredientesDisponiveis = ingredientesDisponiveis;
@@ -37,14 +38,13 @@ public class OpcoesProduto {
         this.ingredientesDisponiveis.remove(ingrediente);
     }
 
-
-    public boolean contemAlergenico(List<String> alergenicos) {
-        if (alergenicos == null || Alergenicos == null) {
+    public boolean contemAlergenico(List<String> alergenicosList) {
+        if (alergenicos == null || alergenicosList == null) {
             return false;
         }
 
-        for (String alerg : alergenicos) {
-            if (Alergenicos.contains(alerg)) {
+        for (String alerg : alergenicosList) {
+            if (alergenicos.contains(alerg)) {
                 return true;
             }
         }

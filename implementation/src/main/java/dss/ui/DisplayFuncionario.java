@@ -4,21 +4,21 @@ import dss.business.LNFacade;
 
 import java.util.List;
 
-public class DisplayFuncionario implements Runnable{
+public class DisplayFuncionario implements Runnable {
     private final LNFacade ln;
     private int posto = -1;
 
-    public DisplayFuncionario(LNFacade ln){
+    public DisplayFuncionario(LNFacade ln) {
         this.ln = ln;
     }
 
-    public void showDisplayInicial(){
-        boolean exists= false;
+    public void showDisplayInicial() {
+        boolean exists = false;
         String nrUtilizador = "";
 
-        while(!exists){
+        while (!exists) {
             nrUtilizador = new InputDisplay<>("Insira número Funcionário (F02):", String.class).display();
-            String pass= new InputDisplay<>("Insira a password (senha2):", String.class).display();
+            String pass = new InputDisplay<>("Insira a password (senha2):", String.class).display();
             exists = ln.authFuncionario(nrUtilizador, pass);
         }
 
@@ -27,73 +27,70 @@ public class DisplayFuncionario implements Runnable{
         showTarefas();
     }
 
-    public void showTarefas(){
+    public void showTarefas() {
         Display tarefas = new Display("Tarefas", false);
-        List<Integer> tarefasAFazer= ln.listaTarefasAFazer(posto);
-        List<Integer> tarefasEmEspera= ln.listaTarefasEmEspera(posto);
+        List<Integer> tarefasAFazer = ln.listaTarefasAFazer(posto);
+        List<Integer> tarefasEmEspera = ln.listaTarefasEmEspera(posto);
 
-
-        if(tarefasAFazer != null && !tarefasAFazer.isEmpty()){
+        if (tarefasAFazer != null && !tarefasAFazer.isEmpty()) {
             tarefas.addInfoLine("--A Fazer--");
-            for(Integer tarefa : tarefasAFazer){
+            for (Integer tarefa : tarefasAFazer) {
                 tarefas.addInfoLine(ln.getTarefaDescricao(tarefa));
             }
 
         }
 
-        if(tarefasEmEspera != null && !tarefasEmEspera.isEmpty()){
+        if (tarefasEmEspera != null && !tarefasEmEspera.isEmpty()) {
             tarefas.addInfoLine("\n--EmEspera--");
-            for(Integer tarefa : tarefasEmEspera){
+            for (Integer tarefa : tarefasEmEspera) {
                 tarefas.addInfoLine(ln.getTarefaDescricao(tarefa));
             }
         }
 
-        if((tarefasEmEspera == null && tarefasAFazer == null) || (tarefasEmEspera.isEmpty() && tarefasAFazer.isEmpty())){
+        if ((tarefasEmEspera == null && tarefasAFazer == null)
+                || (tarefasEmEspera.isEmpty() && tarefasAFazer.isEmpty())) {
             tarefas.addInfoLine("Posto sem tarefas");
             tarefas.addOption("Sair", () -> System.exit(0));
-        }
-        else{
+        } else {
             tarefas.addInfoLine("\n");
 
-            if(tarefasAFazer != null && !tarefasAFazer.isEmpty())
-                tarefas.addOption("Começar Tarefa", () -> showFazerTarefa(tarefasAFazer.getFirst()));
-            if(!tarefasEmEspera.isEmpty())
-                tarefas.addOption("Resumir Tarefa", () -> showFazerTarefa(tarefasEmEspera.getFirst()));
+            if (tarefasAFazer != null && !tarefasAFazer.isEmpty())
+                tarefas.addOption("Começar Tarefa", () -> showFazerTarefa(tarefasAFazer.get(0)));
+            if (!tarefasEmEspera.isEmpty())
+                tarefas.addOption("Resumir Tarefa", () -> showFazerTarefa(tarefasEmEspera.get(0)));
         }
 
         tarefas.display();
     }
 
-    public void showFazerTarefa(int idTarefa){
+    public void showFazerTarefa(int idTarefa) {
         Display fazerTarefa = new Display(ln.getTarefaDescricao(idTarefa), false);
 
         // Sistema Inicia Tarefa
         boolean tarefaStarted = ln.comecarTarefa(idTarefa, posto);
 
-
-        if(tarefaStarted){
+        if (tarefaStarted) {
             String nota = ln.getNotaPedidoTarefa(idTarefa);
-            if(nota.length() > 0){
+            if (nota.length() > 0) {
                 fazerTarefa.addInfoLine("--Nota Pedido--");
                 fazerTarefa.addInfoLine(nota);
-            }
-            else{
+            } else {
                 fazerTarefa.addInfoLine("Pedido sem notas");
             }
             fazerTarefa.addOption("Terminar Tarefa", () -> {
                 ln.terminarTarefa(posto, idTarefa);
                 showTarefas();
             });
-        }else {
+        } else {
             fazerTarefa.addInfoLine("Tarefa Suspensa");
-            fazerTarefa.addOption("Voltar Menu Tarefas", () -> {});
+            fazerTarefa.addOption("Voltar Menu Tarefas", () -> {
+            });
         }
 
         fazerTarefa.display();
     }
 
-
-    public void run(){
+    public void run() {
         showDisplayInicial();
     }
 }

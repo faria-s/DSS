@@ -18,12 +18,11 @@ public class FuncionarioDAO {
                     rs.getString("nrUtilizador"),
                     rs.getString("password"),
                     rs.getString("nome"),
-                    rs.getInt("idPosto")
-            );
+                    rs.getInt("idPosto"));
         }
     }
 
-    public boolean existe(String nrUtilizador, String pass) throws Exception {
+    public boolean containsKey(String nrUtilizador, String pass) throws Exception {
         String sql = "SELECT 1 FROM funcionario WHERE nrUtilizador = ? AND password = ?";
         try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
             stm.setString(1, nrUtilizador);

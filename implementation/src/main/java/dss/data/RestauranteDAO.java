@@ -5,16 +5,19 @@ import dss.business.SubPedido.Pedido;
 import dss.business.SubPedido.Produto;
 import dss.business.SubTarefa.Posto;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
+import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DAO para a entidade Restaurante.
+ */
 public class RestauranteDAO {
 
+    /**
+     * Obtém um restaurante pelo ID com todos os dados relacionados.
+     */
     public Restaurante get(int id) throws Exception {
         try (PreparedStatement stm = Conexao.conexao.prepareStatement(
                 "SELECT id, nome FROM restaurante WHERE id = ?")) {
@@ -23,91 +26,16 @@ public class RestauranteDAO {
             ResultSet rs = stm.executeQuery();
 
             if (!rs.next()) {
-                throw new Exception("Restaurante não encontrado.");
+                return null;
             }
 
             Restaurante restaurante = new Restaurante(
                     rs.getString("nome"),
-                    rs.getInt("id")
-            );
+                    rs.getInt("id"));
 
-            // --- Carregar pedidos do restaurante ---
-            try (PreparedStatement stmPedidos = Conexao.conexao.prepareStatement(
-                    "SELECT p.id, p.nota, p.entrega, p.hora_inicio, p.hora_fim " +
-                            "FROM pedido p " +
-                            "JOIN restaurante_pedido rp ON p.id = rp.pedido_id " +
-                            "WHERE rp.restaurante_id = ?")) {
-
-                stmPedidos.setInt(1, id);
-                ResultSet rsPedidos = stmPedidos.executeQuery();
-
-                while (rsPedidos.next()) {
-                    Timestamp tsInicio = rsPedidos.getTimestamp("hora_inicio");
-                    Timestamp tsFim = rsPedidos.getTimestamp("hora_fim");
-
-                    LocalDateTime horaInicio = tsInicio != null ? tsInicio.toLocalDateTime() : null;
-                    LocalDateTime horaFim = tsFim != null ? tsFim.toLocalDateTime() : null;
-
-                    Pedido pedido = new Pedido(
-                            rsPedidos.getInt("id"),
-                            rsPedidos.getString("nota"),
-                            rsPedidos.getString("entrega"),
-                            horaInicio,
-                            horaFim
-                    );
-
-                    // --- Carregar produtos do pedido ---
-                    try (PreparedStatement stmProdutos = Conexao.conexao.prepareStatement(
-                            "SELECT produto_nome, quantidade, preco_unitario " +
-                                    "FROM pedido_produto WHERE pedido_id = ?")) {
-
-                        stmProdutos.setInt(1, pedido.getId());
-                        ResultSet rsProdutos = stmProdutos.executeQuery();
-
-                        while (rsProdutos.next()) {
-                            String nomeProduto = rsProdutos.getString("produto_nome");
-                            float preco = rsProdutos.getFloat("preco_unitario");
-                            Produto produto = new Produto(nomeProduto, null, preco);
-                            pedido.addProduto(produto);
-                        }
-                    }
-
-                    restaurante.addPedido(pedido);
-                }
-            }
-
-            // --- Carregar postos do restaurante ---
-            try (PreparedStatement stmPostos = Conexao.conexao.prepareStatement(
-                    "SELECT po.id, po.descricao " +
-                            "FROM posto po " +
-                            "JOIN restaurante_posto rp ON po.id = rp.posto_id " +
-                            "WHERE rp.restaurante_id = ?")) {
-
-                stmPostos.setInt(1, id);
-                ResultSet rsPostos = stmPostos.executeQuery();
-
-                while (rsPostos.next()) {
-                    Posto posto = new Posto(rsPostos.getString("descricao"), rsPostos.getInt("id"));
-                    restaurante.addPosto(posto);
-                }
-            }
-
-            // --- Carregar stock do restaurante (simplificado) ---
-            for (Posto posto : restaurante.getPostos()) {
-                try (PreparedStatement stmStock = Conexao.conexao.prepareStatement(
-                        "SELECT ingrediente_nome, quantidade FROM posto_stock WHERE posto_id = ?")) {
-
-                    stmStock.setInt(1, posto.getId());
-                    ResultSet rsStock = stmStock.executeQuery();
-
-                    while (rsStock.next()) {
-                        restaurante.getStock().put(
-                                rsStock.getString("ingrediente_nome"),
-                                rsStock.getInt("quantidade")
-                        );
-                    }
-                }
-            }
+            carregarPedidos(restaurante, id);
+            carregarPostos(restaurante, id);
+            carregarStock(restaurante);
 
             return restaurante;
 
@@ -116,139 +44,152 @@ public class RestauranteDAO {
         }
     }
 
-    public List<Restaurante> getAll() throws Exception {
-        List<Restaurante> restaurantes = new ArrayList<>();
-
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-                "SELECT id, nome FROM restaurante")) {
-
-            ResultSet rs = stm.executeQuery();
-
-            while (rs.next()) {
-                restaurantes.add(get(rs.getInt("id"))); // reutiliza o get(int id) para carregar tudo
-            }
-
-        } catch (SQLException e) {
-            throw new Exception("Erro ao obter restaurantes: " + e.getMessage(), e);
+    /**
+     * Insere ou atualiza um restaurante.
+     */
+    public void put(Integer id, Restaurante restaurante) throws Exception {
+        if (restaurante == null) {
+            throw new IllegalArgumentException("Restaurante não pode ser null");
+        }
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException("ID inválido");
         }
 
-        return restaurantes;
+        String sql = """
+                INSERT INTO restaurante (id, nome)
+                VALUES (?, ?)
+                ON DUPLICATE KEY UPDATE
+                  nome = VALUES(nome)
+                """;
+
+        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
+            stm.setInt(1, id);
+            stm.setString(2, restaurante.getNome());
+            stm.executeUpdate();
+        } catch (SQLException e) {
+            throw new Exception("Erro ao guardar restaurante: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Remove um restaurante.
+     */
+    public void remove(int id) throws Exception {
+        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
+                "DELETE FROM restaurante WHERE id = ?")) {
+            stm.setInt(1, id);
+            stm.executeUpdate();
+        } catch (SQLException e) {
+            throw new Exception("Erro ao remover restaurante: " + e.getMessage(), e);
+        }
     }
 
     /**
      * Verifica se um restaurante existe.
      */
-    public boolean existe(int id) throws Exception {
+    public boolean containsKey(int id) throws Exception {
         try (PreparedStatement stm = Conexao.conexao.prepareStatement(
                 "SELECT 1 FROM restaurante WHERE id = ?")) {
             stm.setInt(1, id);
             ResultSet rs = stm.executeQuery();
             return rs.next();
         } catch (SQLException e) {
-            throw new Exception("Erro ao verificar existência de restaurante: " + e.getMessage());
+            throw new Exception("Erro ao verificar restaurante: " + e.getMessage(), e);
         }
-    }
-
-    public int getNumeroTarefasPorRestaurante(int idRestaurante) throws Exception {
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-                "SELECT COUNT(*) AS total FROM Tarefa WHERE restaurante_id = ?")) {
-            stm.setInt(1, idRestaurante);
-            ResultSet rs = stm.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("total");
-            } else {
-                throw new Exception("Erro ao obter número de tarefas.");
-            }
-        } catch (SQLException e) {
-            throw new Exception("Erro ao obter número de tarefas: " + e.getMessage());
-        }
-    }
-
-    public int getNumeroPedidosPorRestaurante(int idRestaurante) throws Exception {
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-                "SELECT COUNT(*) AS total FROM pedido WHERE restaurante_id = ?")) {
-            stm.setInt(1, idRestaurante);
-            ResultSet rs = stm.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("total");
-            } else {
-                throw new Exception("Erro ao obter número de pedidos.");
-            }
-        } catch (SQLException e) {
-            throw new Exception("Erro ao obter número de pedidos: " + e.getMessage());
-        }
-    }
-
-    public List<Integer> getPedidosPorPostoIds(int idRestaurante) {
-        List<Integer> pedidoIds = new ArrayList<>();
-        String sql = "SELECT p.id FROM pedido p " +
-                     "JOIN Posto po ON p.posto_id = po.id " +
-                     "WHERE po.restaurante_id = ?";
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setInt(1, idRestaurante);
-            ResultSet rs = stm.executeQuery();
-            while (rs.next()) {
-                pedidoIds.add(rs.getInt("id"));
-            }
-        } catch (SQLException e) {
-            // Handle exception or rethrow
-        }
-        return pedidoIds;
-    }
-
-    public String getPostoNomePorId(Integer postoId) {
-        String sql = "SELECT descricao FROM Posto WHERE id = ?";
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setInt(1, postoId);
-            ResultSet rs = stm.executeQuery();
-            if (rs.next()) {
-                return rs.getString("descricao");
-            }
-        } catch (SQLException e) {
-            // Handle exception or rethrow
-        }
-        return null;
-    }
-
-    public int getNumeroPedidosPorPosto(int idRestaurante, Integer postoId) {
-        String sql = "SELECT COUNT(*) AS total FROM pedido p " +
-                     "JOIN Posto po ON p.posto_id = po.id " +
-                     "WHERE po.restaurante_id = ? AND po.id = ?";
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setInt(1, idRestaurante);
-            stm.setInt(2, postoId);
-            ResultSet rs = stm.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("total");
-            } else {
-                throw new Exception("Erro ao obter número de pedidos por Posto.");
-            }
-        } catch (SQLException e) {
-            // Handle exception or rethrow
-        } catch (Exception e) {
-            // Handle exception or rethrow
-        }
-        return 0;
     }
 
     /**
-     * Obtém todos os IDs (chaves primárias) dos restaurantes.
+     * Obtém todos os IDs de restaurantes.
      */
-    public List<Integer> getAllKeys() throws Exception {
+    public List<Integer> keySet() throws Exception {
         List<Integer> ids = new ArrayList<>();
-
         try (PreparedStatement stm = Conexao.conexao.prepareStatement(
                 "SELECT id FROM restaurante")) {
-
             ResultSet rs = stm.executeQuery();
             while (rs.next()) {
                 ids.add(rs.getInt("id"));
             }
-
             return ids;
-
         } catch (SQLException e) {
-            throw new Exception("Erro ao obter IDs dos restaurantes: " + e.getMessage());
+            throw new Exception("Erro ao obter IDs de restaurantes: " + e.getMessage(), e);
+        }
+    }
+
+    private void carregarPedidos(Restaurante restaurante, int id) throws SQLException {
+        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
+                "SELECT p.id, p.nota, p.entrega, p.hora_inicio, p.hora_fim " +
+                        "FROM pedido p JOIN restaurante_pedido rp ON p.id = rp.pedido_id " +
+                        "WHERE rp.restaurante_id = ?")) {
+
+            stm.setInt(1, id);
+            ResultSet rs = stm.executeQuery();
+
+            while (rs.next()) {
+                Timestamp tsInicio = rs.getTimestamp("hora_inicio");
+                Timestamp tsFim = rs.getTimestamp("hora_fim");
+
+                LocalDateTime horaInicio = tsInicio != null ? tsInicio.toLocalDateTime() : null;
+                LocalDateTime horaFim = tsFim != null ? tsFim.toLocalDateTime() : null;
+
+                Pedido pedido = new Pedido(
+                        rs.getInt("id"),
+                        rs.getString("nota"),
+                        rs.getString("entrega"),
+                        horaInicio,
+                        horaFim);
+
+                carregarProdutosPedido(pedido);
+                restaurante.addPedido(pedido);
+            }
+        }
+    }
+
+    private void carregarProdutosPedido(Pedido pedido) throws SQLException {
+        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
+                "SELECT produto_nome, quantidade, preco_unitario FROM pedido_produto WHERE pedido_id = ?")) {
+
+            stm.setInt(1, pedido.getId());
+            ResultSet rs = stm.executeQuery();
+
+            while (rs.next()) {
+                String nome = rs.getString("produto_nome");
+                float preco = rs.getFloat("preco_unitario");
+                Produto produto = new Produto(nome, null, preco);
+                pedido.addProduto(produto);
+            }
+        }
+    }
+
+    private void carregarPostos(Restaurante restaurante, int id) throws SQLException {
+        try (PreparedStatement stm = Conexao.conexao.prepareStatement(
+                "SELECT po.id, po.descricao FROM posto po " +
+                        "JOIN restaurante_posto rp ON po.id = rp.posto_id " +
+                        "WHERE rp.restaurante_id = ?")) {
+
+            stm.setInt(1, id);
+            ResultSet rs = stm.executeQuery();
+
+            while (rs.next()) {
+                Posto posto = new Posto(rs.getString("descricao"), rs.getInt("id"));
+                restaurante.addPosto(posto);
+            }
+        }
+    }
+
+    private void carregarStock(Restaurante restaurante) throws SQLException {
+        for (Posto posto : restaurante.getPostos()) {
+            try (PreparedStatement stm = Conexao.conexao.prepareStatement(
+                    "SELECT ingrediente_nome, quantidade FROM posto_stock WHERE posto_id = ?")) {
+
+                stm.setInt(1, posto.getId());
+                ResultSet rs = stm.executeQuery();
+
+                while (rs.next()) {
+                    restaurante.getStock().put(
+                            rs.getString("ingrediente_nome"),
+                            rs.getInt("quantidade"));
+                }
+            }
         }
     }
 }

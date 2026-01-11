@@ -1,6 +1,5 @@
 package dss.business.SubTarefa;
 
-
 import dss.business.SubPedido.Ingrediente;
 import dss.business.SubPedido.Pedido;
 
@@ -26,8 +25,20 @@ public class Tarefa {
         return estado;
     }
 
+    public void setEstado(EstadoTarefa estado) {
+        this.estado = estado;
+    }
 
-    public Tarefa(int duracao, String descricao,  String idPosto, Ingrediente ingrediente, Pedido Pedido, EstadoTarefa estado, boolean isUltima) {
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public Tarefa(int duracao, String descricao, String idPosto, Ingrediente ingrediente, Pedido Pedido,
+            EstadoTarefa estado, boolean isUltima) {
         this.duracao = duracao;
         this.descricao = descricao;
         this.tipoPosto = idPosto;
@@ -38,11 +49,11 @@ public class Tarefa {
         this.isUltima = isUltima;
     }
 
-    public Tarefa(String descricao, int duracao, String tipoPosto,  boolean ultima, Pedido pedido){
+    public Tarefa(String descricao, int duracao, String tipoPosto, boolean ultima, Pedido pedido) {
         this.duracao = duracao;
         this.descricao = descricao;
         this.tipoPosto = tipoPosto;
-        this.isUltima= ultima;
+        this.isUltima = ultima;
         this.ingrediente = null;
         this.pedido = pedido;
 
@@ -75,20 +86,19 @@ public class Tarefa {
         this.descricao = descricao;
     }
 
-
-    public String getTipoPosto(){
+    public String getTipoPosto() {
         return this.tipoPosto;
     }
 
-    public Ingrediente getIngrediente(){
+    public Ingrediente getIngrediente() {
         return this.ingrediente;
     }
 
-    public Pedido getPedido(){
+    public Pedido getPedido() {
         return this.pedido;
     }
 
-    public boolean isUltima(){
+    public boolean isUltima() {
         return this.isUltima;
     }
 

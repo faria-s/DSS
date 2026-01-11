@@ -9,6 +9,6 @@ mysql -u me -p < sql/fullResetDB.sql
 
 
 # Para testar se está a funcionar:
-./gradlew run
+./gradlew run --console=plain
 
 A pass é mypass

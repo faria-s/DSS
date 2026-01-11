@@ -21,7 +21,7 @@ public class Restaurante {
     public Restaurante(String nome, int id) {
             this.nome = nome;
             this.id = id;
-            this.pedidos = new ArrayList<>();  // ⚡ inicializar
+            this.pedidos = new ArrayList<>();
             this.postos = new ArrayList<>();
             this.stock = new HashMap<>();
     }

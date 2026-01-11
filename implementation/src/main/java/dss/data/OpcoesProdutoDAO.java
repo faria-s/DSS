@@ -1,6 +1,5 @@
 package dss.data;
 
-import dss.business.SubPedido.Ingrediente;
 import dss.business.SubPedido.OpcoesIngrediente;
 import dss.business.SubPedido.OpcoesProduto;
 
@@ -63,11 +62,8 @@ public class OpcoesProdutoDAO {
       ResultSet rs = stm.executeQuery();
       while (rs.next()) {
         String nomeIngrediente = rs.getString("nome");
-        Ingrediente ing = new Ingrediente(
-            nomeIngrediente,
-            "Padrão");
-        List<String> opcoesConfecao = carregarOpcoesConfecao(nomeProduto, nomeIngrediente); // pass name
-        ingredientes.add(new OpcoesIngrediente(ing, opcoesConfecao));
+        List<String> opcoesConfecao = carregarOpcoesConfecao(nomeProduto, nomeIngrediente);
+        ingredientes.add(new OpcoesIngrediente(nomeIngrediente, opcoesConfecao));
       }
     }
     return ingredientes;

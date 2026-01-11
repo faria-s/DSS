@@ -1,22 +1,19 @@
 package dss.business.SubPedido;
 
-import dss.business.SubTarefa.OpcoesTarefa;
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class OpcoesIngrediente {
-    private Ingrediente ingrediente;
+    private String ingredienteNome;
     private List<String> opcaoConfecao;
-    private List<OpcoesTarefa> opcoesTarefa;
 
-    public OpcoesIngrediente(Ingrediente ingrediente) {
-        this.ingrediente = ingrediente;
+    public OpcoesIngrediente(String ingredienteNome) {
+        this.ingredienteNome = ingredienteNome;
         this.opcaoConfecao = new ArrayList<String>();
     }
 
-    public OpcoesIngrediente(Ingrediente ingrediente, List<String> opcoesConfecao) {
-        this.ingrediente = ingrediente;
+    public OpcoesIngrediente(String ingredienteNome, List<String> opcoesConfecao) {
+        this.ingredienteNome = ingredienteNome;
         this.opcaoConfecao = opcoesConfecao;
     }
 
@@ -28,11 +25,13 @@ public class OpcoesIngrediente {
         this.opcaoConfecao.remove(opcaoConfecao);
     }
 
-    public Ingrediente getIngrediente() {
-        return ingrediente;
+    public String getIngredienteNome() {
+        return ingredienteNome;
     }
 
-    public List<String> getOpcoesConfecao(){ return this.opcaoConfecao; }
+    public List<String> getOpcoesConfecao() {
+        return this.opcaoConfecao;
+    }
 
     public String getConfecaoDefault() {
         if (opcaoConfecao == null || opcaoConfecao.isEmpty()) {
@@ -42,4 +41,3 @@ public class OpcoesIngrediente {
     }
 
 }
-

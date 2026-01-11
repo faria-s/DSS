@@ -22,7 +22,7 @@ public class OpcoesProduto {
 
     public List<String> getIngredientesDisponiveis() {
         return this.ingredientesDisponiveis.stream()
-                .map(oi -> oi.getIngrediente().getNomeIngrediente())
+                .map(oi -> oi.getIngredienteNome())
                 .toList();
     }
 

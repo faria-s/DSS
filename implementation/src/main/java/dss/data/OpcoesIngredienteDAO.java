@@ -1,6 +1,5 @@
 package dss.data;
 
-import dss.business.SubPedido.Ingrediente;
 import dss.business.SubPedido.OpcoesIngrediente;
 
 import java.sql.PreparedStatement;
@@ -25,13 +24,9 @@ public class OpcoesIngredienteDAO {
                 throw new Exception("Ingrediente não encontrado.");
             }
 
-            Ingrediente ingrediente = new Ingrediente(
-                    nomeIngrediente,
-                    "Padrão");
-
             List<String> opcoesConfecao = carregarOpcoesConfecao(nomeIngrediente);
 
-            return new OpcoesIngrediente(ingrediente, opcoesConfecao);
+            return new OpcoesIngrediente(nomeIngrediente, opcoesConfecao);
 
         } catch (SQLException e) {
             throw new Exception("Erro ao obter opções do ingrediente: " + e.getMessage());

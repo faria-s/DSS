@@ -53,7 +53,7 @@ public class DisplayCliente  implements Runnable{
     public void showProdutos(boolean idPedido){
         List<String> produtos ;
         if (!alergenios.isEmpty()){
-            produtos = ln. criaNovasPropostasMenuAlergenio(alergenios);
+            produtos = ln. criaNovasPropostasProdutoAlergenio(alergenios);
         }
         else{
             produtos = ln.produtosDisponiveis();
@@ -252,8 +252,8 @@ public class DisplayCliente  implements Runnable{
         Display dinheiro= new Display("Pagamento Dinheiro", false);
 
         dinheiro.addInfoLine("Dirija-se ao Blacão de pagamento");
-        dinheiro.addInfoLine("Ticket: " + idPedido);
-        dinheiro.addOption("Pagar Blacão", ()-> showEntrega(idPedido));
+        dinheiro.addInfoLine("Ticket: 01");
+        dinheiro.addOption("Pagar Balcão", ()-> showEntrega(idPedido));
         dinheiro.display();
     }
 

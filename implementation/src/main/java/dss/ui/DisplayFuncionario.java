@@ -54,10 +54,13 @@ public class DisplayFuncionario implements Runnable {
         } else {
             tarefas.addInfoLine("\n");
 
-            if (tarefasAFazer != null && !tarefasAFazer.isEmpty())
+            if (tarefasAFazer != null && !tarefasAFazer.isEmpty()){
                 tarefas.addOption("Começar Tarefa", () -> showFazerTarefa(tarefasAFazer.get(0)));
+                tarefas.addOption("Adiar Tarefa", ()  -> showAdiarTarefa(tarefasAFazer.get(0)) );
+            }
             if (!tarefasEmEspera.isEmpty())
                 tarefas.addOption("Resumir Tarefa", () -> showFazerTarefa(tarefasEmEspera.get(0)));
+            tarefas.addOption("Sair", () -> System.exit(0));
         }
 
         tarefas.display();
@@ -66,8 +69,8 @@ public class DisplayFuncionario implements Runnable {
     public void showFazerTarefa(int idTarefa) {
         Display fazerTarefa = new Display(ln.getTarefaDescricao(idTarefa), false);
 
-        // Sistema Inicia Tarefa
         boolean tarefaStarted = ln.comecarTarefa(idTarefa, posto);
+
 
         if (tarefaStarted) {
             String nota = ln.getNotaPedidoTarefa(idTarefa);
@@ -83,12 +86,20 @@ public class DisplayFuncionario implements Runnable {
             });
         } else {
             fazerTarefa.addInfoLine("Tarefa Suspensa");
-            fazerTarefa.addOption("Voltar Menu Tarefas", () -> {
-            });
+            fazerTarefa.addOption("Voltar Menu Tarefas", this::showTarefas);
         }
 
         fazerTarefa.display();
     }
+
+    public void showAdiarTarefa(int idTarefa){
+        Display tarefas = new Display("Suspender Tarefa", false);
+        this.ln.adiarTarefa(idTarefa, posto);
+        tarefas.addInfoLine("Tarefa suspensa");
+        tarefas.addOption("Voltar Menu Tarefas", this::showTarefas);
+        tarefas.display();
+    }
+
 
     public void run() {
         showDisplayInicial();

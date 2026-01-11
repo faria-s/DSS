@@ -220,14 +220,12 @@ public class PostoDAO {
     }
 
     private void guardarStock(int postoId, Posto posto) throws Exception {
-        // Delete existing stock
         String sqlDelete = "DELETE FROM posto_stock WHERE posto_id = ?";
         try (PreparedStatement stm = Conexao.conexao.prepareStatement(sqlDelete)) {
             stm.setInt(1, postoId);
             stm.executeUpdate();
         }
 
-        // Insert new stock
         String sqlInsert = "INSERT INTO posto_stock (posto_id, ingrediente_nome, quantidade) VALUES (?, ?, ?)";
         for (Map.Entry<String, Integer> entry : posto.getStock().entrySet()) {
             try (PreparedStatement stm = Conexao.conexao.prepareStatement(sqlInsert)) {

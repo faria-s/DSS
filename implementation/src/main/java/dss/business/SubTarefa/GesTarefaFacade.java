@@ -64,58 +64,38 @@ public class GesTarefaFacade implements IGesTarefa {
         }
     }
 
-    public boolean concluirTarefa(int idPosto, int idTarefa) {
-        try {
-            Tarefa tarefa = tarefaDAO.get(idTarefa);
-            if (tarefa != null) {
-                tarefa.setEstado(EstadoTarefa.CONCLUIDA);
-                tarefaDAO.put(idTarefa, tarefa);
-                return true;
-            }
-            return false;
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao concluir Tarefa", e);
-        }
-    }
 
-    public boolean adiarTarefa(int idTarefa) {
+    public boolean adiarTarefa(int idTarefa, int idPosto) {
         try {
-            Tarefa tarefa = tarefaDAO.get(idTarefa);
-            tarefa.setEstado(EstadoTarefa.EM_ESPERA);
-            tarefaDAO.put(idTarefa, tarefa);
+            Posto posto = postoDAO.get(idPosto);
+            if (posto == null) return false;
+
+            Queue<Tarefa> aFazer = posto.getAFazer();
+            Queue<Tarefa> emEspera = posto.getEmEspera();
+
+            Tarefa encontrada = null;
+            for (Tarefa t : aFazer) {
+                if (t.getId() == idTarefa) {
+                    encontrada = t;
+                    break;
+                }
+            }
+
+            if (encontrada == null) return false;
+
+            aFazer.remove(encontrada);
+            encontrada.setEstado(EstadoTarefa.EM_ESPERA);
+            emEspera.add(encontrada);
+
+            postoDAO.put(idPosto, posto);
+            tarefaDAO.put(idTarefa, encontrada);
+
             return true;
         } catch (Exception e) {
             throw new RuntimeException("Erro ao adiar Tarefa", e);
         }
     }
 
-    public boolean resumirTarefa(int idTarefa) {
-        try {
-            Tarefa tarefa = tarefaDAO.get(idTarefa);
-            tarefa.setEstado(EstadoTarefa.A_FAZER);
-            tarefaDAO.put(idTarefa, tarefa);
-            return true;
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao resumir Tarefa", e);
-        }
-    }
-
-    public boolean pedirIngrediente(int idTarefa) {
-        try {
-            adiarTarefa(idTarefa);
-            return true;
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao pedir ingrediente", e);
-        }
-    }
-
-    public boolean existePosto(int id) {
-        try {
-            return this.postoDAO.containsKey(id);
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao verificar Posto", e);
-        }
-    }
 
     @Override
     public boolean comecarTarefa(int tarefaId, int postoId) {
@@ -223,7 +203,6 @@ public class GesTarefaFacade implements IGesTarefa {
             removerTarefaDoPosto(posto, idTarefa);
             postoDAO.put(idPosto, posto);
 
-            // If last task, update pedido hora_fim
             if (isUltima) {
                 pedido.setHoraFim(java.time.LocalDateTime.now());
                 pedidoDAO.put(pedido.getId(), pedido);

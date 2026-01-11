@@ -16,7 +16,6 @@ public interface IGesPedido {
 
     void adicionarBebidaMenu(String produto, Map<String, String> ingredientes, int idMenu);
 
-    void adicionarMenuAoPedidoDAO(String bebida, String acompanhamento, String menu, int idPedido);
 
     void adicionarNotaAoPedido(String nota);
     List<String> criaNovasPropostasProduto(List<String> alergenio);
@@ -34,10 +33,6 @@ public interface IGesPedido {
     List<String> getOpcoesConfecaoDisponiveis(String ingrediente);
     List<String> getAcompanhamentoDisponiveis(String menu);
     List<String> getBebidasDisponiveis(String menu);
-
-    Boolean modificarMenu(String menu, int idPedido);
-    int pagarPedido(int idPedido);
-    void apagarPedido(int idPedido);
 
     float getTotalPagar();
 

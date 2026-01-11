@@ -35,9 +35,6 @@ public class GesPedidoFacade implements IGesPedido {
         }
     }
 
-    /**
-     * Obtém o preço de um produto pelo nome.
-     */
     private int getPreco(String produtoNome) throws Exception {
         try (java.sql.PreparedStatement stm = dss.data.Conexao.conexao.prepareStatement(
                 "SELECT preco FROM produto WHERE nome = ?")) {
@@ -50,11 +47,6 @@ public class GesPedidoFacade implements IGesPedido {
         }
     }
 
-    /*
-     * =======================
-     * MENUS
-     * =======================
-     */
 
     public int criarMenu() {
 
@@ -94,11 +86,6 @@ public class GesPedidoFacade implements IGesPedido {
         }
     }
 
-    /*
-     * =======================
-     * PRODUTOS
-     * =======================
-     */
 
     @Override
     public String getConfecaoDefault(String ingrediente) {
@@ -143,11 +130,6 @@ public class GesPedidoFacade implements IGesPedido {
         }
     }
 
-    /*
-     * =======================
-     * PEDIDOS
-     * =======================
-     */
 
     public boolean criarPedido() {
         this.pedidoAtual = new Pedido(idPedido);
@@ -159,9 +141,6 @@ public class GesPedidoFacade implements IGesPedido {
         return this.pedidoAtual != null;
     }
 
-    /**
-     * Calcula o próximo ID disponível usando keySet (interface Map).
-     */
     private int calcularProximoId() throws Exception {
         List<Integer> ids = pedidoDAO.keySet();
         if (ids.isEmpty()) {
@@ -236,23 +215,6 @@ public class GesPedidoFacade implements IGesPedido {
 
     }
 
-    @Override
-    public void adicionarMenuAoPedidoDAO(String bebida, String acompanhamento, String menu, int idPedido) {
-        try {
-            // Get the pedido
-            Pedido pedido = pedidoDAO.get(idPedido);
-
-            // Add products to the pedido object
-            pedido.addProduto(new Produto(menu, null, getPreco(menu)));
-            pedido.addProduto(new Produto(bebida, null, getPreco(bebida)));
-            pedido.addProduto(new Produto(acompanhamento, null, getPreco(acompanhamento)));
-
-            // Save the updated pedido
-            pedidoDAO.put(idPedido, pedido);
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao adicionar menu ao pedido", e);
-        }
-    }
 
     @Override
     public void adicionarNotaAoPedido(String nota) {
@@ -263,24 +225,7 @@ public class GesPedidoFacade implements IGesPedido {
         }
     }
 
-    @Override
-    public int pagarPedido(int idPedido) {
-        try {
-            Pedido p = pedidoDAO.get(idPedido);
-            return p.ValorTotal();
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao pagar pedido", e);
-        }
-    }
 
-    @Override
-    public void apagarPedido(int idPedido) {
-        try {
-            pedidoDAO.remove(idPedido);
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao apagar pedido", e);
-        }
-    }
 
     @Override
     public void defineEntrega(String entrega) {
@@ -291,11 +236,6 @@ public class GesPedidoFacade implements IGesPedido {
         }
     }
 
-    /*
-     * =======================
-     * SUGESTÕES (ALERGÉNIOS)
-     * =======================
-     */
 
     @Override
     public List<String> criaNovasPropostasMenu(List<String> alergenio) {
@@ -327,11 +267,6 @@ public class GesPedidoFacade implements IGesPedido {
         } catch (Exception e) {
             throw new RuntimeException("Erro ao criar propostas de produto", e);
         }
-    }
-
-    @Override
-    public Boolean modificarMenu(String menu, int idPedido) {
-        return true;
     }
 
     @Override

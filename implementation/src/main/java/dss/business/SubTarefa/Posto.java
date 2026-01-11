@@ -39,26 +39,11 @@ public class Posto {
         return descricao;
     }
 
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
-    }
-
-    public String popTarefa() {
-        try {
-            this.aRealizar = aFazer.poll();
-            return this.aRealizar.getDescricao();
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao começar Tarefa: ", e);
-        }
-    }
-
-    public boolean hasTarefas() {
-        return !aFazer.isEmpty();
-    }
-
     public void addTarefa(Tarefa t) {
         aFazer.add(t);
     }
+
+    public void addEmEspera(Tarefa t){emEspera.add(t);}
 
     public void adiarTarefa() {
         this.emEspera.add(aRealizar);
@@ -98,11 +83,11 @@ public class Posto {
      */
 
     public Queue<Tarefa> getAFazer() {
-        return new LinkedList<>(aFazer);
+        return aFazer;
     }
 
     public Queue<Tarefa> getEmEspera() {
-        return new LinkedList<>(emEspera);
+        return emEspera;
     }
 
     public Tarefa getARealizar() {

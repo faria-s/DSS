@@ -67,24 +67,8 @@ public class LNFacade implements ILNFacade{
         return this.ssPedidos.criaNovasPropostasProduto(alergenio);
     }
 
-    public void adicionarMenuAoPedidoDAO(String bebida, String acompanhamento, String menu, int idPedido) {
-        this.ssPedidos.adicionarMenuAoPedidoDAO(bebida, acompanhamento, menu, idPedido);
-    }
-
     public void adicionarNotaAoPedido(String nota) {
        this.ssPedidos.adicionarNotaAoPedido(nota);
-    }
-
-    public Boolean modificarMenu(String menu, int idPedido) {
-        return this.ssPedidos.modificarMenu(menu, idPedido);
-    }
-
-    public int pagarPedido(int idPedido) {
-        return this.ssPedidos.pagarPedido(idPedido);
-    }
-
-    public void apagarPedido(int idPedido) {
-        this.ssPedidos.apagarPedido(idPedido);
     }
 
     public List<String> menusDisponiveis(){
@@ -119,28 +103,8 @@ public class LNFacade implements ILNFacade{
         return this.ssTarefas.listaTarefasEmEsperaPorPosto(idPosto);
     }
 
-    public boolean realizarTarefa(int idPosto, int idTarefa) {
-        return false;
-    }
-
-    public boolean concluirTarefa(int idPosto, int idTarefa) {
-        return this.ssTarefas.concluirTarefa(idPosto, idTarefa);
-    }
-
-    public boolean adiarTarefa(int idTarefa) {
-        return this.ssTarefas.adiarTarefa(idTarefa);
-    }
-
-    public boolean pedirIngrediente( int idTarefa) {
-        return this.ssTarefas.pedirIngrediente( idTarefa );
-    }
-
-    public List<String> calculaEstatisticasTodosRestaurantes() {
-        return this.ssAdministracao.calculaEstatisticasTodosRestaurantes();
-    }
-
-    public float calcularFaturacao(int nrRestaurante){
-        return this.ssAdministracao.calculaFaturacao(nrRestaurante);
+    public boolean adiarTarefa(int idTarefa, int idPosto) {
+        return this.ssTarefas.adiarTarefa(idTarefa, idPosto);
     }
 
     public Duration getMediaPedido(int nrRestaurante){

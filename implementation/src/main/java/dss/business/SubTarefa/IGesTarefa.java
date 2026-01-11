@@ -11,11 +11,7 @@ public interface IGesTarefa {
 
     String getTarefaDescricao(int tarefaId);
 
-    boolean concluirTarefa(int idPosto, int idTarefa);
-    boolean adiarTarefa(int idTarefa);
-    boolean pedirIngrediente(int idTarefa);
-
-    boolean existePosto(int id);
+    boolean adiarTarefa(int idTarefa, int idPosto);
 
     boolean comecarTarefa(int idTarefa, int idPosto);
 
@@ -26,4 +22,5 @@ public interface IGesTarefa {
     void submeteTarefas(Pedido pedido);
 
     String getNotaPedido(int idTarefa);
+
 }

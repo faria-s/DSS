@@ -1,22 +1,27 @@
 package dss.business.SubAdministracao;
 
-import dss.data.Conexao;
+import dss.business.SubPedido.Pedido;
+import dss.business.SubTarefa.EstadoTarefa;
+import dss.business.SubTarefa.Posto;
+import dss.business.SubTarefa.Tarefa;
 import dss.data.RestauranteDAO;
+import dss.data.TarefaDAO;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class GesAdministracaoFacade implements IGesAdministracao {
     private final RestauranteDAO restauranteDAO;
+    private final TarefaDAO tarefaDAO;
 
     public GesAdministracaoFacade() {
         this.restauranteDAO = new RestauranteDAO();
+        this.tarefaDAO = new TarefaDAO();
     }
 
     public List<String> calculaEstatisticasTodosRestaurantes() {
@@ -50,8 +55,8 @@ public class GesAdministracaoFacade implements IGesAdministracao {
             res.add("Tarefas realizadas: " + countTarefasRealizadas(idRestaurante));
             res.add("Pedidos realizados: " + countPedidosRealizados(idRestaurante));
 
-            Map<String, Integer> pedidosPorPosto = countPedidosPorPosto(idRestaurante);
-            for (Map.Entry<String, Integer> e : pedidosPorPosto.entrySet()) {
+            Map<String, Integer> tarefasPorPosto = countTarefasPorPosto(idRestaurante);
+            for (Map.Entry<String, Integer> e : tarefasPorPosto.entrySet()) {
                 res.add("Pedidos no Posto " + e.getKey() + ": " + e.getValue());
             }
 
@@ -113,52 +118,62 @@ public class GesAdministracaoFacade implements IGesAdministracao {
         }
     }
 
-    private int countTarefasRealizadas(int idRestaurante) throws SQLException {
-        String sql = "SELECT COUNT(*) AS total FROM tarefa t " +
-                "JOIN posto_tarefa pt ON t.id = pt.tarefa_id " +
-                "JOIN restaurante_posto rp ON pt.posto_id = rp.posto_id " +
-                "WHERE rp.restaurante_id = ? AND t.estado = 'CONCLUIDA'";
-
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setInt(1, idRestaurante);
-            ResultSet rs = stm.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("total");
-            }
+    /**
+     * Conta tarefas concluídas do restaurante iterando pelos DAOs.
+     */
+    private int countTarefasRealizadas(int idRestaurante) throws Exception {
+        Restaurante restaurante = restauranteDAO.get(idRestaurante);
+        if (restaurante == null)
             return 0;
+
+        Set<Integer> pedidosIds = new HashSet<>();
+        for (Pedido pedido : restaurante.getPedidos()) {
+            pedidosIds.add(pedido.getId());
         }
+
+        int count = 0;
+        for (Integer tarefaId : tarefaDAO.keySet()) {
+            Tarefa tarefa = tarefaDAO.get(tarefaId);
+            if (tarefa != null
+                    && tarefa.getEstado() == EstadoTarefa.CONCLUIDA
+                    && pedidosIds.contains(tarefa.getPedido().getId())) {
+                count++;
+            }
+        }
+        return count;
     }
 
-    private int countPedidosRealizados(int idRestaurante) throws SQLException {
-        String sql = "SELECT COUNT(*) AS total FROM pedido p " +
-                "JOIN restaurante_pedido rp ON p.id = rp.pedido_id " +
-                "WHERE rp.restaurante_id = ?";
-
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setInt(1, idRestaurante);
-            ResultSet rs = stm.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("total");
-            }
-            return 0;
-        }
+    /**
+     * Conta pedidos realizados do restaurante.
+     */
+    private int countPedidosRealizados(int idRestaurante) throws Exception {
+        Restaurante restaurante = restauranteDAO.get(idRestaurante);
+        return (restaurante != null) ? restaurante.getPedidos().size() : 0;
     }
 
-    private Map<String, Integer> countPedidosPorPosto(int idRestaurante) throws SQLException {
+    /**
+     * Conta tarefas por posto do restaurante iterando pelos DAOs.
+     */
+    private Map<String, Integer> countTarefasPorPosto(int idRestaurante) throws Exception {
         Map<String, Integer> result = new LinkedHashMap<>();
 
-        String sql = "SELECT po.descricao, COUNT(pt.tarefa_id) AS total " +
-                "FROM posto po " +
-                "JOIN restaurante_posto rp ON po.id = rp.posto_id " +
-                "LEFT JOIN posto_tarefa pt ON po.id = pt.posto_id " +
-                "WHERE rp.restaurante_id = ? " +
-                "GROUP BY po.id, po.descricao";
-
-        try (PreparedStatement stm = Conexao.conexao.prepareStatement(sql)) {
-            stm.setInt(1, idRestaurante);
-            ResultSet rs = stm.executeQuery();
-            while (rs.next()) {
-                result.put(rs.getString("descricao"), rs.getInt("total"));
+        Restaurante restaurante = restauranteDAO.get(idRestaurante);
+        if (restaurante == null)
+            return result;
+        for (Posto posto : restaurante.getPostos()) {
+            result.put(posto.getDescricao(), 0);
+        }
+        Set<Integer> pedidosIds = new HashSet<>();
+        for (Pedido pedido : restaurante.getPedidos()) {
+            pedidosIds.add(pedido.getId());
+        }
+        for (Integer tarefaId : tarefaDAO.keySet()) {
+            Tarefa tarefa = tarefaDAO.get(tarefaId);
+            if (tarefa != null && pedidosIds.contains(tarefa.getPedido().getId())) {
+                String tipoPosto = tarefa.getTipoPosto();
+                if (result.containsKey(tipoPosto)) {
+                    result.put(tipoPosto, result.get(tipoPosto) + 1);
+                }
             }
         }
 

@@ -1,6 +1,9 @@
 package dss.business.SubPedido;
 
-import dss.data.*;
+import dss.data.OpcoesIngredienteDAO;
+import dss.data.OpcoesMenuDAO;
+import dss.data.OpcoesProdutoDAO;
+import dss.data.PedidoDAO;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,18 +38,13 @@ public class GesPedidoFacade implements IGesPedido {
         }
     }
 
-    private int getPreco(String produtoNome) throws Exception {
-        try (java.sql.PreparedStatement stm = dss.data.Conexao.conexao.prepareStatement(
-                "SELECT preco FROM produto WHERE nome = ?")) {
-            stm.setString(1, produtoNome);
-            java.sql.ResultSet rs = stm.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("preco");
-            }
-            return 0;
-        }
+    /**
+     * Obtém o preço de um produto usando o DAO.
+     */
+    private float getPreco(String produtoNome) throws Exception {
+        OpcoesProduto opcoesProduto = opcoesProdutoDAO.get(produtoNome);
+        return opcoesProduto.getPreco();
     }
-
 
     public int criarMenu() {
 
@@ -85,7 +83,6 @@ public class GesPedidoFacade implements IGesPedido {
             throw new IllegalArgumentException("Bebida inexistente: " + menu, e);
         }
     }
-
 
     @Override
     public String getConfecaoDefault(String ingrediente) {
@@ -130,7 +127,6 @@ public class GesPedidoFacade implements IGesPedido {
         }
     }
 
-
     public boolean criarPedido() {
         this.pedidoAtual = new Pedido(idPedido);
         try {
@@ -156,7 +152,7 @@ public class GesPedidoFacade implements IGesPedido {
                 criarPedido();
             }
 
-            int preco = getPreco(produto);
+            float preco = getPreco(produto);
             Produto produtoAtual = new Produto(produto, ingredientes, preco);
             this.pedidoAtual.addProduto(produtoAtual);
         } catch (Exception e) {
@@ -173,7 +169,7 @@ public class GesPedidoFacade implements IGesPedido {
                 criarPedido();
             }
 
-            int preco = getPreco(produto);
+            float preco = getPreco(produto);
             Produto produtoAtual = new Produto(produto, ingredientes, preco);
             this.pedidoAtual.addPratoPrincipal(idMenu, produtoAtual);
 
@@ -189,7 +185,7 @@ public class GesPedidoFacade implements IGesPedido {
                 criarPedido();
             }
 
-            int preco = getPreco(produto);
+            float preco = getPreco(produto);
             Produto produtoAtual = new Produto(produto, ingredientes, preco);
             this.pedidoAtual.addAcompanhamento(idMenu, produtoAtual);
 
@@ -205,7 +201,7 @@ public class GesPedidoFacade implements IGesPedido {
                 criarPedido();
             }
 
-            int preco = getPreco(produto);
+            float preco = getPreco(produto);
             Produto produtoAtual = new Produto(produto, ingredientes, preco);
             this.pedidoAtual.addBebida(idMenu, produtoAtual);
 
@@ -214,7 +210,6 @@ public class GesPedidoFacade implements IGesPedido {
         }
 
     }
-
 
     @Override
     public void adicionarNotaAoPedido(String nota) {
@@ -225,8 +220,6 @@ public class GesPedidoFacade implements IGesPedido {
         }
     }
 
-
-
     @Override
     public void defineEntrega(String entrega) {
         try {
@@ -235,7 +228,6 @@ public class GesPedidoFacade implements IGesPedido {
             throw new RuntimeException("Erro ao definir método entrega", e);
         }
     }
-
 
     @Override
     public List<String> criaNovasPropostasMenu(List<String> alergenio) {

@@ -4,11 +4,13 @@ import java.util.List;
 
 public class OpcoesProduto {
     private String nomeProduto;
+    private float preco;
     private List<OpcoesIngrediente> ingredientesDisponiveis;
     private List<String> alergenicos;
 
-    public OpcoesProduto(String nomeProduto, List<OpcoesIngrediente> ingredientesDisponiveis) {
+    public OpcoesProduto(String nomeProduto, float preco, List<OpcoesIngrediente> ingredientesDisponiveis) {
         this.nomeProduto = nomeProduto;
+        this.preco = preco;
         this.ingredientesDisponiveis = ingredientesDisponiveis;
     }
 
@@ -36,6 +38,10 @@ public class OpcoesProduto {
 
     public void removeOpcaoConfecao(OpcoesIngrediente ingrediente) {
         this.ingredientesDisponiveis.remove(ingrediente);
+    }
+
+    public float getPreco() {
+        return this.preco;
     }
 
     public boolean contemAlergenico(List<String> alergenicosList) {

@@ -11,14 +11,15 @@ public class OpcoesProdutoDAO {
 
   public OpcoesProduto get(String nome) throws Exception {
     try (PreparedStatement stm = Conexao.conexao.prepareStatement(
-        "SELECT * FROM opcoes_produto WHERE nome = ?")) {
+        "SELECT nome, preco FROM opcoes_produto WHERE nome = ?")) {
       stm.setString(1, nome);
       ResultSet rs = stm.executeQuery();
       if (!rs.next()) {
         throw new Exception("Opção de produto não encontrada.");
       }
+      float preco = rs.getFloat("preco");
       List<OpcoesIngrediente> ingredientes = carregarIngredientes(nome);
-      return new OpcoesProduto(rs.getString("nome"), ingredientes);
+      return new OpcoesProduto(rs.getString("nome"), preco, ingredientes);
     } catch (SQLException e) {
       throw new Exception("Erro ao obter opção de produto: " + e.getMessage());
     }
